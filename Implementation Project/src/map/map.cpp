@@ -1,0 +1,59 @@
+#include "map.h"
+
+Map::Map(int seed){
+		
+		float frequency = .01;//0.007;
+		
+		//noise = siv::PerlinNoise(seed);
+		for (int y = 0; y < mapSize; y++){
+				for (int x = 0; x < mapSize; x++){ 
+						valueMap[y][x] = 0;//noise.octave2D_11(static_cast<float>(x) * frequency, static_cast<float>(y) * frequency, 8);
+				}
+		}
+}
+
+void Map::draw(SDL_Renderer* renderer, fvec2 pos){
+
+
+		//This simply adjusts the view border so tiles will only be drawn if its in view of the camera
+
+		float temp = pos.x - HALFSW;
+		float xstart = (temp < 0)? 0 : (temp / cellSize);
+		temp = ((pos.x + HALFSW) / cellSize) + halfCS;
+		float xend = (temp > mapSize)? mapSize : temp;
+
+		temp = pos.y - HALFSH;
+		float ystart = (temp < 0)? 0 : temp / cellSize;
+		temp = ((pos.y + HALFSH) / cellSize) + halfCS;
+		float yend = (temp > mapSize)? mapSize : temp;
+
+
+
+
+		//SDL_Log("%f %f %f %f", xstart, xend, ystart, yend);
+		for (int y = std::floor(ystart); y < std::ceil(yend); y++){
+				for (int x = std::floor(xstart); x < std::ceil(xend); x++){
+						
+						SDL_FRect cell(x * cellSize - pos.x + HALFSW - halfCS, 
+														y * cellSize - pos.y + HALFSH - halfCS, 
+														cellSize, cellSize);
+
+						float color = valueMap[y][x] * 255;
+						if (color < 0) color = 0; if (color > 255) color = 255;
+						
+						if (x == 0 && y == 0) color = 255;
+						SDL_SetRenderDrawColor(renderer, color, color, color,255);
+						SDL_RenderFillRect(renderer, &cell);
+				}
+		}
+
+		//DRAW PLAYER
+		//
+		SDL_FRect center(SCREENWIDTH/2 - cellSize/2, SCREENHEIGHT/2 - cellSize/2, cellSize, cellSize);
+		SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+		SDL_RenderFillRect(renderer, &center);
+		//DRAW ENTITIES
+		//
+		//DRAW OBJS
+}
+
