@@ -13,13 +13,13 @@ ifeq ($(OS),Windows_NT)
 else
 	CPL = g++
 	SRC := $(shell find src -type f -name '*.cpp')
-	INCS = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image
-	LIBS = -lSDL3 -lSDL3_image
+	INC = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image
+	LIB = -lSDL3 -lSDL3_image
 	TGT = a
 endif
 
 all:
-	$(CPL) $(SRC) $(INCS) $(LIBS) -o $(TGT)
+	$(CPL) $(SRC) $(INC) $(LIB) -o $(TGT)
 
 run:
 	./a
