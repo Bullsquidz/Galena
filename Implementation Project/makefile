@@ -1,17 +1,25 @@
-SRC := $(shell find src -type f -name '*.cpp')
-HDR := $(shell find src -type d)
+CPL=
+SRC=
+INC=
+LIB=
+TGT=
 
-INCS = $(addprefix -I, $(HDR)) \
-		-Ilibs/SDL3/include \
-		-Ilibs/SDL3_image/include 
-
-LIBS = -Llibs/SDL3/lib			-lSDL3 \
-		-Llibs/SDL3_image/lib 	-lSDL3_image \
-	    -Wl,-rpath,'$$ORIGIN/libs/SDL3/lib' \
-    	-Wl,-rpath,'$$ORIGIN/libs/SDL3_image/lib'
+ifeq ($(OS),Windows_NT)
+	CPL = x86_64-w64-mingw32-g++
+	SRC = $(wildcard src/.cpp) $(wildcard src/**/.cpp)
+	INC = -Isrc -I/mingw64/include/SDL3 -I/mingw64/include/SDL3_image
+	LIB = -lmingw32 -lSDL3 -lSDL3_image -mwindows
+	TGT = a.exe
+else
+	CPL = g++
+	SRC := $(shell find src -type f -name '*.cpp')
+	INCS = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image
+	LIBS = -lSDL3 -lSDL3_image
+	TGT = a
+endif
 
 all:
-	g++ $(SRC) -o a $(INCS) $(LIBS) -o a
+	$(CPL) $(SRC) $(INCS) $(LIBS) -o $(TGT)
 
 run:
 	./a
