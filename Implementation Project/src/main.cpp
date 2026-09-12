@@ -47,7 +47,7 @@ void drawWorld(){
 		SDL_RenderPresent(renderer);
 }
 
-int main(){
+int main(int argc, char* argv[]){
 		if (!init())	
 				return 0;
 
@@ -72,4 +72,5 @@ int main(){
 
 				timeWizard.frameCap();
 		}
+		return 0;
 }
