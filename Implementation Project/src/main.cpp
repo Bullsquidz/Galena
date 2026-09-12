@@ -3,10 +3,10 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
-#include "HELL.h"
-#include "timeWizard.h"
-#include "player.h"
-#include "map.h"
+#include "essentials/HELL.h"
+#include "essentials/timeWizard.h"
+#include "player/player.h"
+#include "map/map.h"
 
 SDL_Window *window = nullptr;
 SDL_Renderer *renderer = nullptr;

@@ -1,0 +1,79 @@
+#include "player.h"
+
+Player::Player(){
+		pos.x = 0;
+		pos.y = 0;
+		tPos.x = 0;
+		tPos.y = 0;
+}
+
+bool Player::addPos(float xa, float xb, float ya, float yb, double t){
+		pos.x = std::lerp(xa, xb, t);
+		pos.y = std::lerp(ya, yb, t);
+		
+		if (pos.x == xb && pos.y == yb){
+				tPos.x = pos.x;
+				tPos.y = pos.y;
+				return true;
+		} else {
+				//SDL_Log("%f, %f", pos.x, pos.y);
+				return false;
+		}
+}
+
+ivec2 Player::inputMovement(){
+
+		const bool *key = SDL_GetKeyboardState(NULL);
+
+		ivec2 dir(0,0);
+		
+		if (key[SDL_SCANCODE_D]) dir.x += 1;
+		if (key[SDL_SCANCODE_A]) dir.x -= 1;
+		if (key[SDL_SCANCODE_W]) dir.y -= 1;
+		if (key[SDL_SCANCODE_S]) dir.y += 1;
+
+		return dir;
+}
+
+void Player::movement(double deltaTime){
+
+		if (state == states::IDLE){
+				dir = inputMovement();
+				if (dir.x == 0 && dir.y == 0)
+						return;
+
+				//SDL_Log("STARTING TO MOVE");
+				
+				xa = pos.x; 
+				xb = xa + static_cast<float>(dir.x * cellSize);
+				ya = pos.y; 
+				yb = ya + static_cast<float>(dir.y * cellSize);
+				t = deltaTime;
+
+				state = states::MOVING;
+		}
+
+		if (state == states::MOVING){
+				//SDL_Log("MOVING");
+				if (t >= 1){
+						addPos(xa,xb,ya,yb,1);
+						state = states::IDLE;
+						return;
+				}
+
+				addPos(xa,xb,ya,yb,t);
+				t += deltaTime;
+		}
+}
+
+
+void Player::setTPos(int x, int y){
+		tPos.x = x;
+		tPos.y = y;
+		pos.x = tPos.x;
+		pos.y = tPos.y;
+}
+
+fvec2 Player::getPos(){
+		return pos;
+}

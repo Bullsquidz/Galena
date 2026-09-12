@@ -1,7 +1,7 @@
 #ifndef MAP_H
 #define MAP_H
 
-#include "HELL.h"
+#include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <cmath>
