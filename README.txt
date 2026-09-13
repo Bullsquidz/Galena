@@ -1,5 +1,5 @@
 # 440-Group-N-Fall-2205
-Repository for CS 440 Group N for Fall 2025
+Repository for CS 440 Group 21 for Fall 2025
 
 Note:  The presentation evaluation form and rubric are provided here for reference
        and planning purposes.  Hard copies will be handed out in class on 
