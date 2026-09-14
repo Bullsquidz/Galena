@@ -1,3 +1,17 @@
+***Installation***
+
+Windows:
+  * Install msys2. https://www.msys2.org/
+  * Once launched, install dependencies: "pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-sdl3 mingw-w64-x86_64-sdl3-image"
+  * While in the "implementation Project" directory, run "make" to compile.
+  * Launch executable with "./a.exe"
+
+  * If you want to run the application outside of the MSYS enviroment, run "cp /mingw64/bin/SDL3.dll /mingw64/bin/SDL3_image.dll ." before doing so.
+
+Linux:
+  Meh, Ill do this later.
+
+
 This directory should hold all files related to the Implementation project.
 
 The Adventure Game Scenario is provided as a sample of a good scenario.
