@@ -31,7 +31,7 @@ ivec2 Player::inputMovement(){
 		if (key[SDL_SCANCODE_A]) dir.x -= 1;
 		if (key[SDL_SCANCODE_W]) dir.y -= 1;
 		if (key[SDL_SCANCODE_S]) dir.y += 1;
-
+		
 		return dir;
 }
 

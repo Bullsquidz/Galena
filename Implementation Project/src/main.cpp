@@ -7,6 +7,7 @@
 #include "essentials/timeWizard.h"
 #include "player/player.h"
 #include "map/map.h"
+#include "texture/textureTown.h"
 
 SDL_Window *window = nullptr;
 SDL_Renderer *renderer = nullptr;
@@ -35,21 +36,30 @@ void close(){
 		SDL_DestroyWindow(window);
 		window = nullptr;
 
+		destroyTextures();
+
 		SDL_Quit();
 }
 
-void drawWorld(){
+void drawToScreen(){
 		SDL_SetRenderDrawColor(renderer, 0,0,0,255);
 		SDL_RenderClear(renderer);
-		
+		//Blacks out screen from previous frame.
+
 		map.draw(renderer, player.getPos());
 		
+
+		//Show to screen.
 		SDL_RenderPresent(renderer);
 }
 
 int main(int argc, char* argv[]){
 		if (!init())	
 				return 0;
+
+		if (!initTextures(renderer))
+				return 1;
+		
 
 		bool quit = false;
 		SDL_Event e;
@@ -66,9 +76,8 @@ int main(int argc, char* argv[]){
 
 				player.movement(deltaTime*6);
 				
-
 				//Alter me if you want to draw more things!
-				drawWorld();
+				drawToScreen();
 
 				timeWizard.frameCap();
 		}
