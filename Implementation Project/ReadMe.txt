@@ -2,7 +2,7 @@
 
 Windows:
   * Install msys2. https://www.msys2.org/
-  * Once launched, install dependencies: "pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-sdl3 mingw-w64-x86_64-sdl3-image"
+  * RUN THE BLUE ONE! Once launched, install dependencies: "pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-sdl3 mingw-w64-x86_64-sdl3-image"
   * While in the "implementation Project" directory, run "make" to compile.
   * Launch executable with "./a.exe"
 
