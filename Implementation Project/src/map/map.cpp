@@ -1,15 +1,11 @@
 #include "map.h"
 
 Map::Map(int seed){
-		
-		float frequency = .01;//0.007;
-		
-		//noise = siv::PerlinNoise(seed);
-		for (int y = 0; y < mapSize; y++){
+		/*for (int y = 0; y < mapSize; y++){
 				for (int x = 0; x < mapSize; x++){ 
-						valueMap[y][x] = 0;//noise.octave2D_11(static_cast<float>(x) * frequency, static_cast<float>(y) * frequency, 8);
+						valueMap[y][x] = 0;
 				}
-		}
+		}*/
 }
 
 void Map::draw(SDL_Renderer* renderer, fvec2 pos){
@@ -32,11 +28,10 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 		float yend = (temp > mapSize)? mapSize : temp;
 
 
-
-
 		for (int y = std::floor(ystart); y < std::ceil(yend); y++){
 				for (int x = std::floor(xstart); x < std::ceil(xend); x++){
-						
+						//SDL_Log("x: %d   y: %d, VALUE: %d, NAME: %s", x, y, 
+						//				valueMap[y][x], tileDict[valueMap[y][x]].name.c_str());	
 						//SDL_FRect curCell(x * cellSize - pos.x + HALFSW - halfCS, 
 						//								y * cellSize - pos.y + HALFSH - halfCS, 
 						//								cellSize, cellSize);
@@ -51,7 +46,8 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 						//if (x == 0 && y == 0) color = 255;
 
 						tileDict[valueMap[y][x]].texture.render(renderer, 
-										fvec2(x * cellSize, y * cellSize), 
+										fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
+												y * cellSize - pos.y + HALFSH - halfCS), 
 										ivec2(cellSize, cellSize));
 						//SDL_SetRenderDrawColor(renderer, color, color, color,255);
 						//SDL_RenderFillRect(renderer, &curCell);
