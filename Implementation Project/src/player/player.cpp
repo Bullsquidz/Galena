@@ -35,10 +35,8 @@ ivec2 Player::inputMovement(){
 		return dir;
 }
 
-void Player::movement(double deltaTime){
-
+void Player::movement(double deltaTime, ivec2 dir){
 		if (state == states::IDLE){
-				dir = inputMovement();
 				if (dir.x == 0 && dir.y == 0)
 						return;
 
@@ -77,3 +75,5 @@ void Player::setTPos(int x, int y){
 fvec2 Player::getPos(){
 		return pos;
 }
+
+ivec2 Player::getTPos(){ return tPos; }

@@ -60,6 +60,8 @@ int main(int argc, char* argv[]){
 		if (!initTextures(renderer))
 				return 1;
 		
+		player.setTPos(15 * cellSize, 15 * cellSize);
+
 
 		bool quit = false;
 		SDL_Event e;
@@ -74,7 +76,11 @@ int main(int argc, char* argv[]){
 								quit = true;
 				}
 
-				player.movement(deltaTime*6);
+				ivec2 pdir = player.inputMovement();
+				if (pdir.x != 0 || pdir.y != 0)		
+						pdir = map.checkMovementBounds(player.getTPos(), pdir);
+
+				player.movement(deltaTime*5, pdir);
 				
 				//Alter me if you want to draw more things!
 				drawToScreen();

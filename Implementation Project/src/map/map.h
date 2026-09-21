@@ -54,5 +54,6 @@ class Map{
 		
 		Map(int seed);
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0));
+		ivec2 checkMovementBounds(ivec2 pos, ivec2 dir);
 };
 #endif

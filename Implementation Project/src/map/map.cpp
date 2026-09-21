@@ -8,6 +8,14 @@ Map::Map(int seed){
 		}*/
 }
 
+ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
+		if (!tileDict[valueMap[(pos.y / cellSize) + dir.y][(pos.x / cellSize) + dir.x]].passable)
+				return ivec2(0,0);
+		
+		return dir;
+}
+
+
 void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 
 
@@ -30,26 +38,10 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 
 		for (int y = std::floor(ystart); y < std::ceil(yend); y++){
 				for (int x = std::floor(xstart); x < std::ceil(xend); x++){
-						//SDL_Log("x: %d   y: %d, VALUE: %d, NAME: %s", x, y, 
-						//				valueMap[y][x], tileDict[valueMap[y][x]].name.c_str());	
-						//SDL_FRect curCell(x * cellSize - pos.x + HALFSW - halfCS, 
-						//								y * cellSize - pos.y + HALFSH - halfCS, 
-						//								cellSize, cellSize);
-
-						//float color = valueMap[y][x] * 255;
-						//if (color < 0) color = 0; if (color > 255) color = 255;
-						
-
-						//MARKS THE ORIGIN OF MAP.
-						//I DONT HAVE TEXTURES WORKING SO I WANNA KNOW IF
-						//MOVEMENT IS WORKING RN.
-						//if (x == 0 && y == 0) color = 255;
 
 						tileDict[valueMap[y][x]].texture.render(renderer, 
 										fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
 												y * cellSize - pos.y + HALFSH - halfCS));
-						//SDL_SetRenderDrawColor(renderer, color, color, color,255);
-						//SDL_RenderFillRect(renderer, &curCell);
 				}
 		}
 

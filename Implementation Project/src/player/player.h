@@ -12,7 +12,6 @@ class Player{
 				ivec2 tPos;
 			
 				//Movementshit
-				ivec2 dir;
 				float xa, xb, ya, yb;
 				double t = 0;
 				float movementSpeed = 2;
@@ -21,10 +20,11 @@ class Player{
 		public:
 				Player();
 				ivec2 inputMovement();
-				void movement(double deltaTime);
+				void movement(double deltaTime, ivec2 dir);
 				bool addPos(float xa, float xb, float ya, float yb, double t);
 				void setTPos(int x, int y);
 				fvec2 getPos();
+				ivec2 getTPos();
 
 };
 
