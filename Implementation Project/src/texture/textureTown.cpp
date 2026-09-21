@@ -8,6 +8,7 @@
 Tile tileDict[]{
 		{"Grass",	Texture("grass.png"), PASSABLE},
 		{"Water",	Texture("water.png"), IMPASSABLE},
+		{"Player",	Texture("player.png"), IMPASSABLE},
 };
 
 

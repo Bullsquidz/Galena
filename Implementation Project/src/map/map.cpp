@@ -47,8 +47,7 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 
 						tileDict[valueMap[y][x]].texture.render(renderer, 
 										fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
-												y * cellSize - pos.y + HALFSH - halfCS), 
-										ivec2(cellSize, cellSize));
+												y * cellSize - pos.y + HALFSH - halfCS));
 						//SDL_SetRenderDrawColor(renderer, color, color, color,255);
 						//SDL_RenderFillRect(renderer, &curCell);
 				}
@@ -56,9 +55,9 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 
 		//DRAW PLAYER
 		//
-		SDL_FRect center(SCREENWIDTH/2 - cellSize/2, SCREENHEIGHT/2 - cellSize/2, cellSize, cellSize);
-		SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-		SDL_RenderFillRect(renderer, &center);
+		
+		tileDict[2].texture.render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
+
 		//DRAW ENTITIES
 		//
 		//DRAW OBJS
