@@ -15,6 +15,22 @@ ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
 		return dir;
 }
 
+//Squirrel Noise! it can be use produce the same random number for that position!
+//Kinda sick actually, obviously napped but it was by far more simpler than using
+//a completely new 2D uint4 array for just the variation that each tile can appear as.
+uint32_t squirrel(int x, int y, int min, int max){
+		uint32_t v = static_cast<uint32_t>(x) * 0x1f1f1f1f 
+										^ static_cast<uint32_t>(y) * 0x5d5d5d5d
+										^ 0;
+		v *= 0xb5297a4d;
+    v ^= (v >> 8);
+    v += 0x68e31da4;
+    v ^= (v << 8);
+    v *= 0x1b56c4f9;
+    v ^= (v >> 13);
+		uint32_t range = (static_cast<uint32_t>(max)- static_cast<uint32_t>(min))+1;
+		return min + static_cast<int>(v % range);
+}
 
 void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 
@@ -39,7 +55,14 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 		for (int y = std::floor(ystart); y < std::ceil(yend); y++){
 				for (int x = std::floor(xstart); x < std::ceil(xend); x++){
 
-						tileDict[valueMap[y][x]].texture.render(renderer, 
+						Tile* tile = &tileDict[valueMap[y][x]];
+						
+						uint32_t i = squirrel(x,y, 0, tile->textures.size()-1);
+
+						//im a fun rando! Uncomment me to see shit flicker.
+						//i = std::rand() % tile->textures.size();
+
+						tile->textures[i].render(renderer, 
 										fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
 												y * cellSize - pos.y + HALFSH - halfCS));
 				}
@@ -48,7 +71,7 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 		//DRAW PLAYER
 		//
 		
-		tileDict[2].texture.render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
+		tileDict[2].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
 
 		//DRAW ENTITIES
 		//

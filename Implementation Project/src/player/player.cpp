@@ -53,7 +53,7 @@ void Player::movement(double deltaTime, ivec2 dir){
 
 		if (state == states::MOVING){
 				//SDL_Log("MOVING");
-				if (t >= 1){
+				if (t >= 0.99f){
 						addPos(xa,xb,ya,yb,1);
 						state = states::IDLE;
 						return;

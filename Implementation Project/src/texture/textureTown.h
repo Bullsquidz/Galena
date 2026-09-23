@@ -1,9 +1,10 @@
 #ifndef TEXTURETOWN_H
 #define TEXTURETOWN_H
 
-#include <map>
+//#include <map>
 #include <string>
 #include "texture.h"
+#include <vector>
 
 #define IMPASSABLE 0
 #define PASSABLE 1
@@ -13,7 +14,7 @@
 
 struct Tile{
 		std::string name;
-		Texture texture;
+		std::vector<Texture> textures;
 		bool passable;
 };
 

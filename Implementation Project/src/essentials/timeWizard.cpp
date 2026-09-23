@@ -18,7 +18,7 @@ void TimeWizard::getCurTime() {
 
     if (fpsTimerNS >= NS_PER_SECOND) {
         curFPS = static_cast<double>(frameCount) / (static_cast<double>(fpsTimerNS) / static_cast<double>(NS_PER_SECOND));
-        print();
+        //print();
         
         frameCount = 0;
         fpsTimerNS -= NS_PER_SECOND;
@@ -39,8 +39,7 @@ void TimeWizard::frameCap() {
             SDL_DelayNS(delayNS - 1500000ULL);
         }
 
-        //while ((SDL_GetTicksNS() - curTime) < TARGET_FRAME_TIME_NS) {
-            // Spin
-        //}
+				//IM GONNA SPIN AROUND ROUND BABY RIGHT ROUND.
+        while ((SDL_GetTicksNS() - curTime) < TARGET_FRAME_TIME_NS) {}
     }
 }

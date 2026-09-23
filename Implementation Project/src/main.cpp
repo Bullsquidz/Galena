@@ -56,7 +56,8 @@ void drawToScreen(){
 int main(int argc, char* argv[]){
 		if (!init())	
 				return 0;
-
+		SDL_SetRenderVSync(renderer, 1); 
+		
 		if (!initTextures(renderer))
 				return 1;
 		
@@ -85,7 +86,7 @@ int main(int argc, char* argv[]){
 				//Alter me if you want to draw more things!
 				drawToScreen();
 
-				timeWizard.frameCap();
+				//timeWizard.frameCap();
 		}
 		return 0;
 }
