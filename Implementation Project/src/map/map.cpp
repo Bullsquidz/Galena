@@ -32,7 +32,7 @@ uint32_t squirrel(int x, int y, int min, int max){
 		return min + static_cast<int>(v % range);
 }
 
-void Map::draw(SDL_Renderer* renderer, fvec2 pos){
+void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 
 
 		//This simply adjusts the view border so tiles will only be drawn if its 
@@ -52,26 +52,30 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos){
 		float yend = (temp > mapSize)? mapSize : temp;
 
 
+		uint8_t textureID = 0;
 		for (int y = std::floor(ystart); y < std::ceil(yend); y++){
 				for (int x = std::floor(xstart); x < std::ceil(xend); x++){
 
 						Tile* tile = &tileDict[valueMap[y][x]];
-						
-						uint32_t i = squirrel(x,y, 0, tile->textures.size()-1);
+					
+						if (!tile->animated) 
+								textureID = static_cast<uint8_t>(squirrel(x,y, 0, tile->textures.size()-1));
+						else
+								textureID = static_cast<uint8_t>((time / tile->frameTime)) % tile->textures.size();
 
 						//im a fun rando! Uncomment me to see shit flicker.
 						//i = std::rand() % tile->textures.size();
 
-						tile->textures[i].render(renderer, 
-										fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
-												y * cellSize - pos.y + HALFSH - halfCS));
+						tile->textures[textureID].render(renderer, 
+												fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
+														y * cellSize - pos.y + HALFSH - halfCS));
 				}
 		}
 
 		//DRAW PLAYER
 		//
 		
-		tileDict[2].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
+		tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
 
 		//DRAW ENTITIES
 		//

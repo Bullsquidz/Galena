@@ -22,7 +22,7 @@ void TimeWizard::getCurTime() {
         
         frameCount = 0;
         fpsTimerNS -= NS_PER_SECOND;
-    }
+		}
 }
 
 void TimeWizard::print() {

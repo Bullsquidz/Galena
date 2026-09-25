@@ -42,15 +42,6 @@ void close(){
 }
 
 void drawToScreen(){
-		SDL_SetRenderDrawColor(renderer, 0,0,0,255);
-		SDL_RenderClear(renderer);
-		//Blacks out screen from previous frame.
-
-		map.draw(renderer, player.getPos());
-		
-
-		//Show to screen.
-		SDL_RenderPresent(renderer);
 }
 
 int main(int argc, char* argv[]){
@@ -69,9 +60,10 @@ int main(int argc, char* argv[]){
 		SDL_zero(e);
 
 		TimeWizard timeWizard;
+		float clock = 0;
 		while(!quit){
 				timeWizard.getCurTime();
-
+				clock += deltaTime;
 				while(SDL_PollEvent(&e)){
 						if (e.type == SDL_EVENT_QUIT) 
 								quit = true;
@@ -83,8 +75,18 @@ int main(int argc, char* argv[]){
 
 				player.movement(deltaTime*5, pdir);
 				
-				//Alter me if you want to draw more things!
-				drawToScreen();
+		
+
+				SDL_SetRenderDrawColor(renderer, 0,0,0,255);
+				SDL_RenderClear(renderer);
+				//Blacks out screen from previous frame.
+
+				map.draw(renderer, player.getPos(), static_cast<int>(clock));
+		
+
+				//Show to screen.
+				SDL_RenderPresent(renderer);
+
 
 				//timeWizard.frameCap();
 		}
