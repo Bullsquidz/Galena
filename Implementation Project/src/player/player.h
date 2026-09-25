@@ -6,6 +6,14 @@
 #include <cmath>
 
 class Player{
+		public:
+				Player();
+				ivec2 inputMovement();
+				void movement(double deltaTime, ivec2 dir);
+				bool addPos(float xa, float xb, float ya, float yb, double t);
+				void setTPos(int x, int y);
+				fvec2 getPos();
+				ivec2 getTPos();
 
 		private:
 				fvec2 pos;
@@ -17,14 +25,11 @@ class Player{
 				float movementSpeed = 2;
 
 				states state = states::IDLE;
-		public:
-				Player();
-				ivec2 inputMovement();
-				void movement(double deltaTime, ivec2 dir);
-				bool addPos(float xa, float xb, float ya, float yb, double t);
-				void setTPos(int x, int y);
-				fvec2 getPos();
-				ivec2 getTPos();
+
+
+				//Class shit
+				//
+
 
 };
 

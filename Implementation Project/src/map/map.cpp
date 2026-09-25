@@ -61,7 +61,7 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 						if (!tile->animated) 
 								textureID = static_cast<uint8_t>(squirrel(x,y, 0, tile->textures.size()-1));
 						else
-								textureID = static_cast<uint8_t>((time / tile->frameTime)) % tile->textures.size();
+								textureID = static_cast<uint64_t>(time / tile->frameTime) % tile->textures.size();
 
 						//im a fun rando! Uncomment me to see shit flicker.
 						//i = std::rand() % tile->textures.size();

@@ -22,6 +22,21 @@ enum states{
 		COOLING
 };
 
+enum Class{
+		Warrior,
+		Thief,
+		Mage,
+};
+
+struct Attributes{
+		uint8_t vitality = 0;
+		uint8_t stength = 0;
+		uint8_t resistance = 0;
+		uint8_t agility = 0;
+};
+
+
+
 typedef struct{
 		int x;
 		int y;
@@ -32,4 +47,6 @@ typedef struct{
 		float x;
 		float y;
 } fvec2;
+
+
 #endif
