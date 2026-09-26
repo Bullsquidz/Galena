@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+
 #include "essentials/HELL.h"
 #include "essentials/timeWizard.h"
 #include "player/player.h"
@@ -12,7 +13,9 @@
 SDL_Window *window = nullptr;
 SDL_Renderer *renderer = nullptr;
 
-Map map(1);
+
+TimeWizard timeWizard;
+Map map;
 Player player;
 
 
@@ -53,13 +56,16 @@ int main(int argc, char* argv[]){
 				return 1;
 		
 		player.setTPos(15 * cellSize, 15 * cellSize);
+		map.placeItem(POTION_RED, ivec2(12,12));
+		map.placeItem(POTION_GREEN, ivec2(11,27));
+		map.placeItem(POTION_BLUE, ivec2(29, 8));
+		map.placeItem(SWORD, ivec2(15,12));
 
 
 		bool quit = false;
 		SDL_Event e;
 		SDL_zero(e);
 
-		TimeWizard timeWizard;
 		float clock = 0;
 		while(!quit){
 				timeWizard.getCurTime();

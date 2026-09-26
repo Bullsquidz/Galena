@@ -1,11 +1,6 @@
 #include "map.h"
 
-Map::Map(int seed){
-		/*for (int y = 0; y < mapSize; y++){
-				for (int x = 0; x < mapSize; x++){ 
-						valueMap[y][x] = 0;
-				}
-		}*/
+Map::Map(){
 }
 
 ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
@@ -14,6 +9,13 @@ ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
 		
 		return dir;
 }
+
+void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
+		itemList.push_back({id,p,amount});
+
+
+}
+
 
 //Squirrel Noise! it can be use produce the same random number for that position!
 //Kinda sick actually, obviously napped but it was by far more simpler than using
@@ -65,20 +67,32 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 
 						//im a fun rando! Uncomment me to see shit flicker.
 						//i = std::rand() % tile->textures.size();
-
 						tile->textures[textureID].render(renderer, 
 												fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
 														y * cellSize - pos.y + HALFSH - halfCS));
 				}
 		}
 
+		
+		//DRAW OBJS
+		for (int i = 0; i < itemList.size(); i++){
+				Item* item = &itemDict[itemList.at(i).id];
+				item->texture.render(renderer,
+								fvec2(itemList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
+										itemList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
+		}
+		
+
 		//DRAW PLAYER
 		//
 		
 		tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
 
+
 		//DRAW ENTITIES
 		//
-		//DRAW OBJS
+		//
+
+
 }
 

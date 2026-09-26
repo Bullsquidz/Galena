@@ -8,6 +8,7 @@
 
 #include "essentials/HELL.h"
 #include "texture/textureTown.h"
+#include "tile/tile.h"
 
 class Map{
 		public:
@@ -55,9 +56,14 @@ class Map{
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-};
-		Map(int seed);
+		};
+
+		std::vector<GroundItem> itemList;
+
+		Map();
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
+		void placeItem(uint8_t id, ivec2 p = ivec2(0,0), uint8_t amount = 1);
+
 		ivec2 checkMovementBounds(ivec2 pos, ivec2 dir);
 };
 #endif
