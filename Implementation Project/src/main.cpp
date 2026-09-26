@@ -10,9 +10,11 @@
 #include "map/map.h"
 #include "texture/textureTown.h"
 
+#include <SDL3_ttf/SDL_ttf.h>
+
 SDL_Window *window = nullptr;
 SDL_Renderer *renderer = nullptr;
-
+TTF_Font* font = nullptr;
 
 TimeWizard timeWizard;
 Map map;
@@ -24,6 +26,18 @@ bool init(){
 				SDL_Log("Cant init SDL_VIDEO : %s", SDL_GetError());
 				return false;
 		}
+		
+		if (!TTF_Init()) {
+				SDL_Log("Failed to initialize SDL_ttf: %s", SDL_GetError());
+        return false;
+    }
+		
+		font = TTF_OpenFont("FSEX302.ttf", 36);
+		if (!font){
+				SDL_Log("Font failed to load : %s", SDL_GetError());
+				return false;
+		}
+
 
 		if (!SDL_CreateWindowAndRenderer("Fishyy", SCREENWIDTH, SCREENHEIGHT, 0, &window, &renderer)){
 				SDL_Log("Cant create window/renderer: %s", SDL_GetError());
@@ -41,6 +55,7 @@ void close(){
 
 		destroyTextures();
 
+		TTF_Quit();
 		SDL_Quit();
 }
 
@@ -60,6 +75,9 @@ int main(int argc, char* argv[]){
 		map.placeItem(POTION_GREEN, ivec2(11,27));
 		map.placeItem(POTION_BLUE, ivec2(29, 8));
 		map.placeItem(SWORD, ivec2(15,12));
+
+
+		
 
 
 		bool quit = false;

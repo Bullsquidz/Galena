@@ -89,23 +89,20 @@ void Player::addItemToInventory(std::vector<GroundItem>* items){
 						GroundItem groundItem = items->at(i);
 
 
-						if (!itemDict[groundItem.id].stack){
-								inventory.push_back({groundItem.id, groundItem.amount});
-								SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
-						}
-						else{
+						if (itemDict[groundItem.id].stack){
 								for (int i = 0; i < inventory.size(); i++){
 										if (inventory.at(i).id == groundItem.id){
 												inventory.at(i).amount += groundItem.amount;
 												SDL_Log("Picked up %s <Existing>", itemDict[groundItem.id].name.c_str());
-
-												break;
+												items->erase(items->begin() + i);
+												return;
 										}
 								}
 
-								inventory.push_back({groundItem.id, groundItem.amount});
-								SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
 						}
+						
+						inventory.push_back({groundItem.id, groundItem.amount});
+						SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
 
 						items->erase(items->begin() + i);
 				}
