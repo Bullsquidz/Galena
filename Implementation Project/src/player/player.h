@@ -4,6 +4,8 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <vector>
+#include "item/item.h"
 
 class Player{
 		public:
@@ -15,6 +17,12 @@ class Player{
 				fvec2 getPos();
 				ivec2 getTPos();
 
+
+				//InventoryRelated
+				//
+				void addItemToInventory(GroundItem groundItem);
+					
+
 		private:
 				fvec2 pos;
 				ivec2 tPos;
@@ -22,7 +30,6 @@ class Player{
 				//Movementshit
 				float xa, xb, ya, yb;
 				double t = 0;
-				float movementSpeed = 2;
 
 				states state = states::IDLE;
 
@@ -31,6 +38,8 @@ class Player{
 				//
 
 
+
+				std::vector<InventoryItem> inventory;
 };
 
 #endif

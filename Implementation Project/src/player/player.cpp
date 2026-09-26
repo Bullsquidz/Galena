@@ -46,7 +46,7 @@ void Player::movement(double deltaTime, ivec2 dir){
 				xb = xa + static_cast<float>(dir.x * cellSize);
 				ya = pos.y; 
 				yb = ya + static_cast<float>(dir.y * cellSize);
-				t = deltaTime;
+				t = deltaTime * 5;
 
 				state = states::MOVING;
 		}
@@ -60,7 +60,7 @@ void Player::movement(double deltaTime, ivec2 dir){
 				}
 
 				addPos(xa,xb,ya,yb,t);
-				t += deltaTime;
+				t += deltaTime * 5;
 		}
 }
 
@@ -77,3 +77,21 @@ fvec2 Player::getPos(){
 }
 
 ivec2 Player::getTPos(){ return tPos; }
+
+
+
+void Player::addItemToInventory(GroundItem groundItem){
+		if (!itemDict[groundItem.id].stack){
+				inventory.push_back({groundItem.id});
+				SDL_Log("adding entry");
+		}
+		else{
+				for (int i = 0; i < inventory.size(); i++){
+						if (inventory.at(i).id == groundItem.id){
+								inventory.at(i).amount += groundItem.amount;
+								SDL_Log("entry exist, more quantity");
+								break;
+						}
+				}
+		}
+}

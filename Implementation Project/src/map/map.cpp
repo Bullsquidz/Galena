@@ -12,8 +12,6 @@ ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
 
 void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
 		itemList.push_back({id,p,amount});
-
-
 }
 
 

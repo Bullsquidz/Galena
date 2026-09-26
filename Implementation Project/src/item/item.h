@@ -8,6 +8,8 @@
 #define CONSUMABLE 0
 #define WEAPON 1
 
+#define SINGLE 	0
+#define STACK 	1
 
 
 #define SWORD				0
@@ -20,13 +22,18 @@ struct GroundItem{
 		ivec2 pos;
 		uint8_t amount = 1;
 
-}; 
+};
+
+struct InventoryItem{
+		uint8_t id;
+		uint8_t amount = 1;
+};
 
 struct Item{
 		std::string name;
 		uint8_t itemType;
 		Texture texture;
-		uint8_t maxAmount = 1;
+		bool stack;
 };
 
 extern std::vector<Item> itemDict;
