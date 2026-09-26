@@ -11,7 +11,7 @@ class Player{
 		public:
 				Player();
 				ivec2 inputMovement();
-				void movement(double deltaTime, ivec2 dir);
+				bool movement(double deltaTime, ivec2 dir);
 				bool addPos(float xa, float xb, float ya, float yb, double t);
 				void setTPos(int x, int y);
 				fvec2 getPos();
@@ -20,7 +20,7 @@ class Player{
 
 				//InventoryRelated
 				//
-				void addItemToInventory(GroundItem groundItem);
+				void addItemToInventory(std::vector<GroundItem>* items);
 					
 
 		private:

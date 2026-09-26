@@ -78,7 +78,10 @@ int main(int argc, char* argv[]){
 				ivec2 pdir = player.inputMovement();
 				if (pdir.x != 0 || pdir.y != 0)		
 						pdir = map.checkMovementBounds(player.getTPos(), pdir);
-				player.movement(deltaTime, pdir);
+
+				//PLAYER PICKS UP ITEMS HERE!!!!!
+				if (player.movement(deltaTime, pdir))
+						player.addItemToInventory(&map.itemList);
 				
 		
 

@@ -34,11 +34,10 @@ ivec2 Player::inputMovement(){
 		
 		return dir;
 }
-
-void Player::movement(double deltaTime, ivec2 dir){
+bool Player::movement(double deltaTime, ivec2 dir){
 		if (state == states::IDLE){
 				if (dir.x == 0 && dir.y == 0)
-						return;
+						return false;
 
 				//SDL_Log("STARTING TO MOVE");
 				
@@ -52,16 +51,18 @@ void Player::movement(double deltaTime, ivec2 dir){
 		}
 
 		if (state == states::MOVING){
-				//SDL_Log("MOVING");
 				if (t >= 0.99f){
 						addPos(xa,xb,ya,yb,1);
 						state = states::IDLE;
-						return;
+
+						return true;
 				}
 
 				addPos(xa,xb,ya,yb,t);
 				t += deltaTime * 5;
 		}
+
+		return false;
 }
 
 
@@ -80,18 +81,36 @@ ivec2 Player::getTPos(){ return tPos; }
 
 
 
-void Player::addItemToInventory(GroundItem groundItem){
-		if (!itemDict[groundItem.id].stack){
-				inventory.push_back({groundItem.id});
-				SDL_Log("adding entry");
-		}
-		else{
-				for (int i = 0; i < inventory.size(); i++){
-						if (inventory.at(i).id == groundItem.id){
-								inventory.at(i).amount += groundItem.amount;
-								SDL_Log("entry exist, more quantity");
-								break;
+void Player::addItemToInventory(std::vector<GroundItem>* items){
+
+		for (int i = 0; i < items->size(); i++){
+				if (items->at(i).pos.x == tPos.x / cellSize &&
+								items->at(i).pos.y == tPos.y / cellSize){
+						GroundItem groundItem = items->at(i);
+
+
+						if (!itemDict[groundItem.id].stack){
+								inventory.push_back({groundItem.id, groundItem.amount});
+								SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
 						}
+						else{
+								for (int i = 0; i < inventory.size(); i++){
+										if (inventory.at(i).id == groundItem.id){
+												inventory.at(i).amount += groundItem.amount;
+												SDL_Log("Picked up %s <Existing>", itemDict[groundItem.id].name.c_str());
+
+												break;
+										}
+								}
+
+								inventory.push_back({groundItem.id, groundItem.amount});
+								SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
+						}
+
+						items->erase(items->begin() + i);
 				}
+
+				//SDL_Log("%s : <%d %d>", itemDict[items->at(i).id].name.c_str(), items->at(i).pos.x, items->at(i).pos.y);
 		}
+		//SDL_Log("PLAYER <%d %d>\n\n\n", tPos.x / cellSize, tPos.y/ cellSize);
 }
