@@ -40,7 +40,7 @@ void Texture::render(SDL_Renderer* renderer, fvec2 pos, ivec2 newSize){
 		if (newSize.x == -1 && newSize.y == -1)
 				rect = {pos.x, pos.y, static_cast<float>(size.x), static_cast<float>(size.y)};
 		else
-				rect = {pos.x, pos.y, static_cast<float>(cellSize), static_cast<float>(cellSize)};
+				rect = {pos.x, pos.y, static_cast<float>(newSize.x), static_cast<float>(newSize.y)};
 		
 		SDL_RenderTexture(renderer, texture, nullptr, &rect);
 }

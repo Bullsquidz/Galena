@@ -5,7 +5,7 @@ TimeWizard::TimeWizard() {
     curTime = prevTime;
 }
 
-void TimeWizard::getCurTime() {
+double TimeWizard::getCurTime() {
     curTime = SDL_GetTicksNS();
     
     uint64_t elapsedNS = curTime - prevTime;
@@ -23,6 +23,8 @@ void TimeWizard::getCurTime() {
         frameCount = 0;
         fpsTimerNS -= NS_PER_SECOND;
 		}
+
+		return curFPS;
 }
 
 void TimeWizard::print() {

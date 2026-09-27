@@ -19,7 +19,7 @@ class TimeWizard {
 		    static constexpr uint64_t TARGET_FRAME_TIME_NS = NS_PER_SECOND / TARGET_FPS;
 
 				TimeWizard();
-		    void getCurTime();
+				double getCurTime();
 		    void frameCap();
 		    void print();
 };

@@ -22,6 +22,16 @@ bool initTextures(SDL_Renderer* renderer){
 				SDL_Log("Texture {%s} loaded.\n", item->name.c_str());
 		}
 
+
+		for (auto& element : alphabet){
+				if (!element.second.loadFromFile(renderer)){
+						SDL_Log("Texture (%c) failed to load!\n", element.first);
+						return false;
+				}
+				SDL_Log("Texture {%c} loaded.\n", element.first);
+		}
+
+
 		return true;
 }
 
@@ -34,5 +44,9 @@ void destroyTextures(){
 
 		for (int i = 0; i < itemDict.size(); i++){
 				itemDict.at(i).texture.destroyTexture();
+		}
+
+		for (auto& element : alphabet){
+				element.second.destroyTexture();
 		}
 }

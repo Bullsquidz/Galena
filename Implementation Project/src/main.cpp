@@ -2,19 +2,19 @@
 #include "SDL3/SDL_video.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <string>
 
+#include <iostream>
 
 #include "essentials/HELL.h"
 #include "essentials/timeWizard.h"
 #include "player/player.h"
 #include "map/map.h"
 #include "texture/textureTown.h"
-
-#include <SDL3_ttf/SDL_ttf.h>
+#include "font/font.h"
 
 SDL_Window *window = nullptr;
 SDL_Renderer *renderer = nullptr;
-TTF_Font* font = nullptr;
 
 TimeWizard timeWizard;
 Map map;
@@ -27,18 +27,6 @@ bool init(){
 				return false;
 		}
 		
-		if (!TTF_Init()) {
-				SDL_Log("Failed to initialize SDL_ttf: %s", SDL_GetError());
-        return false;
-    }
-		
-		font = TTF_OpenFont("FSEX302.ttf", 36);
-		if (!font){
-				SDL_Log("Font failed to load : %s", SDL_GetError());
-				return false;
-		}
-
-
 		if (!SDL_CreateWindowAndRenderer("Fishyy", SCREENWIDTH, SCREENHEIGHT, 0, &window, &renderer)){
 				SDL_Log("Cant create window/renderer: %s", SDL_GetError());
 				return false;
@@ -55,11 +43,7 @@ void close(){
 
 		destroyTextures();
 
-		TTF_Quit();
 		SDL_Quit();
-}
-
-void drawToScreen(){
 }
 
 int main(int argc, char* argv[]){
@@ -77,7 +61,7 @@ int main(int argc, char* argv[]){
 		map.placeItem(SWORD, ivec2(15,12));
 
 
-		
+
 
 
 		bool quit = false;
@@ -86,7 +70,9 @@ int main(int argc, char* argv[]){
 
 		float clock = 0;
 		while(!quit){
-				timeWizard.getCurTime();
+				uint8_t fps = static_cast<uint8_t>(std::round(timeWizard.getCurTime()));
+				std::string fpsCounter = std::to_string(fps);
+
 				clock += deltaTime;
 				while(SDL_PollEvent(&e)){
 						if (e.type == SDL_EVENT_QUIT) 
@@ -109,7 +95,8 @@ int main(int argc, char* argv[]){
 
 				map.draw(renderer, player.getPos(), static_cast<int>(clock));
 		
-
+		
+				printText(renderer, fpsCounter, fvec2(0,0), 8);
 				//Show to screen.
 				SDL_RenderPresent(renderer);
 

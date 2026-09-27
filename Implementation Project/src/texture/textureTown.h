@@ -5,6 +5,7 @@
 #include <vector>
 #include "tile/tile.h"
 #include "item/item.h"
+#include "font/font.h"
 
 bool initTextures(SDL_Renderer* renderer);
 void destroyTextures();
