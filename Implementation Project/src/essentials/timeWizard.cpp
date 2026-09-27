@@ -18,8 +18,7 @@ double TimeWizard::getCurTime() {
 
     if (fpsTimerNS >= NS_PER_SECOND) {
         curFPS = static_cast<double>(frameCount) / (static_cast<double>(fpsTimerNS) / static_cast<double>(NS_PER_SECOND));
-        //print();
-        
+       
         frameCount = 0;
         fpsTimerNS -= NS_PER_SECOND;
 		}

@@ -56,6 +56,7 @@ int main(int argc, char* argv[]){
 		
 		player.setTPos(15 * cellSize, 15 * cellSize);
 		map.placeItem(POTION_RED, ivec2(12,12));
+		map.placeItem(POTION_RED, ivec2(12,13));
 		map.placeItem(POTION_GREEN, ivec2(11,27));
 		map.placeItem(POTION_BLUE, ivec2(29, 8));
 		map.placeItem(SWORD, ivec2(15,12));
@@ -80,11 +81,14 @@ int main(int argc, char* argv[]){
 				}
 
 				ivec2 pdir = player.inputMovement();
+				if (player.inventoryOpen()){
+
+				}
 				if (pdir.x != 0 || pdir.y != 0)		
 						pdir = map.checkMovementBounds(player.getTPos(), pdir);
 
-				//PLAYER PICKS UP ITEMS HERE!!!!!
-				if (player.movement(deltaTime, pdir))
+
+				if (player.movement(deltaTime, pdir)) //Once movement completed
 						player.addItemToInventory(&map.itemList);
 				
 		
@@ -96,6 +100,14 @@ int main(int argc, char* argv[]){
 				map.draw(renderer, player.getPos(), static_cast<int>(clock));
 		
 		
+
+
+				if (player.inventoryOpen()){
+						player.drawInventory(renderer);
+				}
+
+
+
 				printText(renderer, fpsCounter, fvec2(0,0), 8);
 				//Show to screen.
 				SDL_RenderPresent(renderer);

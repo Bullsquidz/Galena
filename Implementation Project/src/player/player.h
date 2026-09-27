@@ -6,6 +6,7 @@
 #include <cmath>
 #include <vector>
 #include "item/item.h"
+#include "font/font.h"
 
 class Player{
 		public:
@@ -16,13 +17,12 @@ class Player{
 				void setTPos(int x, int y);
 				fvec2 getPos();
 				ivec2 getTPos();
-
+				bool inventoryOpen() { return inInventory;}
 
 				//InventoryRelated
 				//
 				void addItemToInventory(std::vector<GroundItem>* items);
-					
-
+				void drawInventory(SDL_Renderer* renderer);
 		private:
 				fvec2 pos;
 				ivec2 tPos;
@@ -38,7 +38,7 @@ class Player{
 				//
 
 
-
+				bool inInventory = false;
 				std::vector<InventoryItem> inventory;
 };
 

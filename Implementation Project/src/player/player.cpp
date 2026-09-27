@@ -1,4 +1,5 @@
 #include "player.h"
+#include "essentials/HELL.h"
 
 Player::Player(){
 		pos.x = 0;
@@ -21,17 +22,64 @@ bool Player::addPos(float xa, float xb, float ya, float yb, double t){
 		}
 }
 
+void Player::drawInventory(SDL_Renderer* renderer){
+
+		fvec2 windowPos(50, 325);
+		fvec2 windowSize(400,150);
+
+		float borderSize = 4;
+		float textSize = 16;
+
+
+		SDL_FRect backRect = {windowPos.x, windowPos.y, windowSize.x, windowSize.y};
+		SDL_RenderFillRect(renderer, &backRect);
+
+		for (int i = 0; i < inventory.size(); i++){
+				InventoryItem item = inventory.at(i);
+				
+		
+				
+				itemDict[item.id].texture.render(renderer, 
+								fvec2(windowPos.x + borderSize, 
+										windowPos.y + borderSize  + (i * textSize)),
+								ivec2(textSize, textSize));
+				
+
+
+
+
+				std::string message = itemDict[item.id].name;
+				if (item.amount > 1)
+						message = itemDict[item.id].name + " x"+ std::to_string(item.amount);
+				
+
+
+				printText(renderer, message, 
+								fvec2(windowPos.x + borderSize + textSize, 
+										windowPos.y + borderSize + (i * textSize)), 
+								textSize);
+		}
+
+}
+
+
 ivec2 Player::inputMovement(){
 
 		const bool *key = SDL_GetKeyboardState(NULL);
 
 		ivec2 dir(0,0);
-		
-		if (key[SDL_SCANCODE_D]) dir.x += 1;
-		if (key[SDL_SCANCODE_A]) dir.x -= 1;
-		if (key[SDL_SCANCODE_W]) dir.y -= 1;
-		if (key[SDL_SCANCODE_S]) dir.y += 1;
-		
+	
+		if (!inInventory){
+				if (key[SDL_SCANCODE_D]) dir.x += 1;
+				if (key[SDL_SCANCODE_A]) dir.x -= 1;
+				if (key[SDL_SCANCODE_W]) dir.y -= 1;
+				if (key[SDL_SCANCODE_S]) dir.y += 1;
+		}
+
+		if (!inInventory && key[SDL_SCANCODE_TAB]) inInventory = true;
+		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
+
+
 		return dir;
 }
 bool Player::movement(double deltaTime, ivec2 dir){
