@@ -11,8 +11,8 @@ ifeq ($(OS),Windows_NT)
 	TGT = a.exe
 else
 	CPL = g++
-	INC = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image -I/usr/include/SDL3_ttf
-	LIB = -lSDL3 -lSDL3_image -lSDL3_ttf
+	INC = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image
+	LIB = -lSDL3 -lSDL3_image
 	TGT = a
 endif
 
