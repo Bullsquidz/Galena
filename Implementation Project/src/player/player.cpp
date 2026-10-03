@@ -8,6 +8,12 @@ Player::Player(){
 		tPos.y = 0;
 }
 
+void Player::setCharacter(const std::string& name, Class c, Attributes a){
+		playerName  = name;
+		playerClass = c;
+		attributes  = a;
+}
+
 bool Player::addPos(float xa, float xb, float ya, float yb, double t){
 		pos.x = std::lerp(xa, xb, t);
 		pos.y = std::lerp(ya, yb, t);
