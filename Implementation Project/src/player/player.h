@@ -4,6 +4,7 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <string>
 #include <vector>
 #include "item/item.h"
 #include "font/font.h"
@@ -18,6 +19,14 @@ class Player{
 				fvec2 getPos();
 				ivec2 getTPos();
 				bool inventoryOpen() { return inInventory;}
+
+				//Character related
+				//
+				void setCharacter(const std::string& name, Class c, Attributes a);
+				const std::string& getName() const { return playerName; }
+				Class              getPlayerClass() const { return playerClass; }
+				Attributes         getAttributes()  const { return attributes; }
+
 
 				//InventoryRelated
 				//
@@ -36,6 +45,9 @@ class Player{
 
 				//Class shit
 				//
+				std::string playerName  = "Doe";
+				Class       playerClass = Warrior;
+				Attributes  attributes;
 
 
 				bool inInventory = false;
