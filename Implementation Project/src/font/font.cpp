@@ -41,8 +41,8 @@ std::map<char, Texture> alphabet = {
 		{'.', Texture("font/..png")},
 		{',', Texture("font/,.png")},
 		{' ', Texture("font/space.png")},
-		{'<', Texture("font/<.png")},
-		{'>', Texture("font/>.png")},
+		{'<', Texture("font/leftarrow.png")},
+		{'>', Texture("font/rightarrow.png")},
 };
 
 void printText(SDL_Renderer* renderer, std::string message, fvec2 pos, uint8_t size){
