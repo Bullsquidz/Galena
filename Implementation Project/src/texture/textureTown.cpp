@@ -1,36 +1,40 @@
 #include "textureTown.h"
 
+bool textureInitialize(std::string name, Texture* texture, SDL_Renderer* renderer){
+		if (!texture->loadFromFile(renderer)){
+				SDL_Log("Texture (%s) failed to load!\n", name.c_str());
+				return false;
+		}
+		SDL_Log("Texture {%s} loaded.\n", name.c_str());
+		return true;
+}
+
 bool initTextures(SDL_Renderer* renderer){
 		for(int i = 0; i < tileDict.size(); i++){
 				Tile* tile = &tileDict[i];
 				for (int j = 0; j < tile->textures.size(); j++){
-						if (!tile->textures[j].loadFromFile(renderer)){
-								SDL_Log("Texture (%s) failed to load!\n", tile->name.c_str());
+						if (!textureInitialize(tile->name, &tile->textures[j], renderer)) 
 								return false;
-						}
-						SDL_Log("Texture {%s} loaded.\n", tile->name.c_str());
 				}
 		}
 
 		for (int i = 0; i < itemDict.size(); i++){
 				Item* item = &itemDict.at(i);
-				
-				if (!item->texture.loadFromFile(renderer)){
-						SDL_Log("Texture (%s) failed to load!\n", item->name.c_str());
+				if (!textureInitialize(item->name, &item->texture, renderer)) 
 						return false;
-				}
-				SDL_Log("Texture {%s} loaded.\n", item->name.c_str());
 		}
 
 
 		for (auto& element : alphabet){
-				if (!element.second.loadFromFile(renderer)){
-						SDL_Log("Texture (%c) failed to load!\n", element.first);
-						return false;
-				}
-				SDL_Log("Texture {%c} loaded.\n", element.first);
+				if (!textureInitialize(&element.first, &element.second, renderer)) 
+								return false;
 		}
 
+		for (int i = 0; i < entityDict.size(); i++){
+				EntityPROP* entity = &entityDict.at(i);
+				if (!textureInitialize(entity->name, &entity->texture, renderer)) 
+						return false;
+		}
 
 		return true;
 }

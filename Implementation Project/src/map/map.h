@@ -9,6 +9,7 @@
 #include "essentials/HELL.h"
 #include "texture/textureTown.h"
 #include "tile/tile.h"
+#include "entity/entity.h"
 
 class Map{
 		public:
@@ -59,11 +60,12 @@ class Map{
 		};
 
 		std::vector<GroundItem> itemList;
+		std::vector<Entity> entityList;
 
 		Map();
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
 		void placeItem(uint8_t id, ivec2 p = ivec2(0,0), uint8_t amount = 1);
-
+		void placeEntity(uint8_t id, ivec2 p = ivec2(0,0));
 		ivec2 checkMovementBounds(ivec2 pos, ivec2 dir);
 };
 #endif

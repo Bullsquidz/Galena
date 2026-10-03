@@ -35,18 +35,23 @@ struct Attributes{
 		uint8_t agility = 0;
 };
 
-
-
-typedef struct{
+struct ivec2{
 		int x;
 		int y;
-} ivec2;
 
+		bool operator==(const ivec2& other) const{
+				return x == other.x && y == other.y;
+		}
 
-typedef struct{
+};
+
+struct fvec2{
 		float x;
 		float y;
-} fvec2;
+		bool operator==(const fvec2& other) const{
+				return x == other.x && y == other.y;
+		}
+};
 
 
 #endif

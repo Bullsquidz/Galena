@@ -4,11 +4,13 @@
 #include <SDL3/SDL_main.h>
 #include <string>
 
-#include <iostream>
-
 #include "essentials/HELL.h"
 #include "essentials/timeWizard.h"
+
 #include "player/player.h"
+#include "entity/entity.h"
+
+
 #include "map/map.h"
 #include "texture/textureTown.h"
 #include "font/font.h"
@@ -60,6 +62,7 @@ int main(int argc, char* argv[]){
 		map.placeItem(POTION_GREEN, ivec2(11,27));
 		map.placeItem(POTION_BLUE, ivec2(29, 8));
 		map.placeItem(SWORD, ivec2(15,12));
+		map.placeEntity(0, ivec2(30,18));
 
 
 
