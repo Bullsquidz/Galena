@@ -1,4 +1,5 @@
 #include "map.h"
+#include <utility>
 
 Map::Map(){
 }
@@ -22,6 +23,10 @@ ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
 						return ivec2(0,0);
 				}
 		}
+		for (const NPC& npc : npcList){
+				if (npc.getPosition() == targetPos)
+						return ivec2(0,0);
+		}
 
 		return dir;
 }
@@ -32,6 +37,32 @@ void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
 
 void Map::placeEntity(uint8_t id, ivec2 p){
 		entityList.push_back({id, entityDict.at(id).maxHealth, p});
+}
+
+void Map::placeNPC(NPC npc){
+		npcList.push_back(std::move(npc));
+}
+
+NPC* Map::getNearbyNPC(ivec2 playerTile){
+		for (NPC& npc : npcList){
+				if (npc.isAdjacentTo(playerTile))
+						return &npc;
+		}
+		return nullptr;
+}
+
+MapSaveData Map::getSaveData() const{
+		return {itemList};
+}
+
+void Map::loadSaveData(const MapSaveData& data){
+		itemList.clear();
+		for (const GroundItem& item : data.groundItems){
+				if (item.id < itemDict.size() && item.amount > 0 &&
+						item.pos.x >= 0 && item.pos.x < mapSize &&
+						item.pos.y >= 0 && item.pos.y < mapSize)
+						itemList.push_back(item);
+		}
 }
 
 //Squirrel Noise! it can be use produce the same random number for that position!
@@ -102,6 +133,15 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 								fvec2(entityList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
 										entityList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
 
+		}
+		for (const NPC& npc : npcList){
+				uint8_t entityId = npc.getEntityId();
+				if (entityId >= entityDict.size())
+						continue;
+				ivec2 npcPos = npc.getPosition();
+				entityDict[entityId].texture.render(renderer,
+						fvec2(npcPos.x * cellSize - pos.x + HALFSW - halfCS,
+								npcPos.y * cellSize - pos.y + HALFSH - halfCS));
 		}
 
 		

@@ -11,6 +11,10 @@
 #include "tile/tile.h"
 #include "entity/entity.h"
 
+struct MapSaveData{
+    std::vector<GroundItem> groundItems;
+};
+
 class Map{
 		public:
 		static constexpr int mapSize = 41;
@@ -61,11 +65,16 @@ class Map{
 
 		std::vector<GroundItem> itemList;
 		std::vector<Entity> entityList;
+    std::vector<NPC> npcList;
 
 		Map();
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
 		void placeItem(uint8_t id, ivec2 p = ivec2(0,0), uint8_t amount = 1);
 		void placeEntity(uint8_t id, ivec2 p = ivec2(0,0));
+    void placeNPC(NPC npc);
+    NPC* getNearbyNPC(ivec2 playerTile);
+    MapSaveData getSaveData() const;
+    void loadSaveData(const MapSaveData& data);
 		ivec2 checkMovementBounds(ivec2 pos, ivec2 dir);
 };
 #endif

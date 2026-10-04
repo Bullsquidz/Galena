@@ -7,7 +7,11 @@ Player::Player(){
 		tPos.x = 0;
 		tPos.y = 0;
 }
-
+void Player::setCharacter(const std::string& name, Class c, Attributes a){
+		playerName  = name;
+		playerClass = c;
+		attributes  = a;
+}
 bool Player::addPos(float xa, float xb, float ya, float yb, double t){
 		pos.x = std::lerp(xa, xb, t);
 		pos.y = std::lerp(ya, yb, t);
@@ -158,4 +162,53 @@ void Player::addItemToInventory(std::vector<GroundItem>* items){
 				//SDL_Log("%s : <%d %d>", itemDict[items->at(i).id].name.c_str(), items->at(i).pos.x, items->at(i).pos.y);
 		}
 		//SDL_Log("PLAYER <%d %d>\n\n\n", tPos.x / cellSize, tPos.y/ cellSize);
+}
+
+bool Player::buyItem(uint8_t itemId, uint16_t price){
+		if (itemId >= itemDict.size() || gold < price)
+				return false;
+
+		if (itemDict[itemId].stack){
+				for (InventoryItem& inventoryItem : inventory){
+						if (inventoryItem.id == itemId){
+								if (inventoryItem.amount == UINT8_MAX)
+										return false;
+								inventoryItem.amount += 1;
+								gold -= price;
+								return true;
+						}
+				}
+		}
+
+		inventory.push_back({itemId, 1});
+		gold -= price;
+		return true;
+}
+
+void Player::addGold(uint32_t amount){
+		if (amount > UINT32_MAX - gold)
+				gold = UINT32_MAX;
+		else
+				gold += amount;
+}
+
+PlayerSaveData Player::getSaveData() const {
+    return {
+        tPos.x / cellSize,
+        tPos.y / cellSize,
+		playerName,
+        playerClass,
+        attributes,
+        inventory,
+        gold
+    };
+}
+
+void Player::loadSaveData(const PlayerSaveData& data) {
+	playerName = data.playerName;
+    playerClass = data.playerClass;
+    attributes = data.attributes;
+    inventory = data.inventory;
+    gold = data.gold;
+    setTPos(data.tileX * cellSize, data.tileY * cellSize);
 }
