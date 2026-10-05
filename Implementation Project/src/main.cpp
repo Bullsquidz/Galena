@@ -57,10 +57,10 @@ int main(int argc, char* argv[]){
 				return 1;
 		
 		player.setTPos(15 * cellSize, 15 * cellSize);
-		map.placeItem(POTION_RED, ivec2(12,12));
-		map.placeItem(POTION_RED, ivec2(12,13));
-		map.placeItem(POTION_GREEN, ivec2(11,27));
-		map.placeItem(POTION_BLUE, ivec2(29, 8));
+		map.placeItem(RED_POTION, ivec2(12,12));
+		map.placeItem(RED_POTION, ivec2(12,13));
+		map.placeItem(GREEN_POTION, ivec2(11,27));
+		map.placeItem(BLUE_POTION, ivec2(29, 8));
 		map.placeItem(SWORD, ivec2(15,12));
 		map.placeEntity(0, ivec2(30,18));
 
@@ -83,13 +83,11 @@ int main(int argc, char* argv[]){
 								quit = true;
 				}
 
-				ivec2 pdir = player.inputMovement();
-				if (player.inventoryOpen()){
 
-				}
+
+				ivec2 pdir = player.inputMovement();
 				if (pdir.x != 0 || pdir.y != 0)		
 						pdir = map.checkMovementBounds(player.getTPos(), pdir);
-
 
 				if (player.movement(deltaTime, pdir)) //Once movement completed
 						player.addItemToInventory(&map.itemList);

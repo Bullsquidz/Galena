@@ -42,7 +42,7 @@ struct ivec2{
 		bool operator==(const ivec2& other) const{
 				return x == other.x && y == other.y;
 		}
-
+		ivec2(int nx = 0, int ny = 0) : x(nx), y(ny) {}
 };
 
 struct fvec2{
@@ -51,6 +51,7 @@ struct fvec2{
 		bool operator==(const fvec2& other) const{
 				return x == other.x && y == other.y;
 		}
+		fvec2(float nx = 0, float ny = 0) : x(nx), y(ny) {}
 };
 
 

@@ -24,6 +24,12 @@ struct EntityPROP{
 		InventoryItem* dedicatedDrop = nullptr;
 };
 
-extern std::vector<EntityPROP> entityDict;
+enum ENTITY{
+		TEST_DUMMY
+};
+
+inline std::vector<EntityPROP> entityDict = {
+		{"Test Dummy", Texture("testDummy.png"), 15, 0, 0}
+};
 
 #endif

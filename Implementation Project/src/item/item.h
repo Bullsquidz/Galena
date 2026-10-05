@@ -12,11 +12,6 @@
 #define STACK 	1
 
 
-#define SWORD				0
-#define POTION_RED 	1
-#define POTION_GREEN 	2
-#define POTION_BLUE 	3
-
 struct GroundItem{
 		uint8_t id;
 		ivec2 pos;
@@ -36,6 +31,21 @@ struct Item{
 		bool stack;
 };
 
-extern std::vector<Item> itemDict;
 
+
+//When adding items, remember to add it here. 
+//MAKE SURE THE ORDER IS CORRECT, OTHERWISE YOU'LL START PLACING ITEMS YOU DONT ACTUALLY WANT.
+enum ITEM{
+		SWORD,
+		RED_POTION,
+		GREEN_POTION,
+		BLUE_POTION
+};
+
+inline std::vector<Item> itemDict = {
+		{"Sword", 				WEAPON, 		Texture("sword.png"), 				SINGLE},
+		{"Red Potion", 		CONSUMABLE, Texture("potion_red.png"), 		STACK},
+		{"Green Potion", 	CONSUMABLE, Texture("potion_green.png"), 	STACK},
+		{"Blue Potion", 	CONSUMABLE, Texture("potion_blue.png"), 	STACK}
+};
 #endif
