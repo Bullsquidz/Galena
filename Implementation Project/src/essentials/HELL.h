@@ -13,8 +13,8 @@ const int SCREENHEIGHT = 500;
 const int HALFSW = SCREENWIDTH / 2;
 const int HALFSH = SCREENHEIGHT / 2;
 
-extern uint8_t cellSize;
-extern uint8_t halfCS;
+static uint8_t cellSize = 32;
+static uint8_t halfCS = cellSize / 2;
 
 enum states{
 		IDLE,
