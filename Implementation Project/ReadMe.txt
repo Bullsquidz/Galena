@@ -3,6 +3,8 @@
 Windows:
   * Install msys2. https://www.msys2.org/
   * RUN THE BLUE ONE! Once launched, install dependencies: "pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-sdl3 mingw-w64-x86_64-sdl3-image"
+  * To install the audio mixer run: "pacman -S mingw-w64-x86_64-sdl3 mingw-w64-x86_64-sdl3-mixer"
+
   * While in the "implementation Project" directory, run "make" to compile.
   * Launch executable with "./a.exe"
 
