@@ -62,7 +62,7 @@ int main(int argc, char* argv[]){
 		map.placeItem(GREEN_POTION, ivec2(11,27));
 		map.placeItem(BLUE_POTION, ivec2(29, 8));
 		map.placeItem(SWORD, ivec2(15,12));
-		map.placeEntity(0, ivec2(30,18));
+		map.placeEntity(TEST_DUMMY, ivec2(30,18));
 
 
 

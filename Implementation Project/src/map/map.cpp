@@ -35,17 +35,26 @@ void Map::placeEntity(uint8_t id, ivec2 p){
 }
 
 //Squirrel Noise! it can be use produce the same random number for that position!
-//Kinda sick actually, obviously napped but it was by far more simpler than using
-//a completely new 2D uint4 array for just the variation that each tile can appear as.
+//Kinda sick actually, far more simpler than using a completely new 2D uint4 array 
+//	for just the variation that each tile can appear as.
+//SNIPPET: http://eiserloh.net/noise/SquirrelNoise5.hpp
+//Updated to follow SquirrelNoise5.
 uint32_t squirrel(int x, int y, int min, int max){
-		uint32_t v = static_cast<uint32_t>(x) * 0x1f1f1f1f ^ static_cast<uint32_t>(y) * 0x5d5d5d5d ^ 0;
-		v *= 0xb5297a4d;
-    v ^= (v >> 8);
-    v += 0x68e31da4;
-    v ^= (v << 8);
-    v *= 0x1b56c4f9;
-    v ^= (v >> 13);
-		uint32_t range = (static_cast<uint32_t>(max)- static_cast<uint32_t>(min))+1;
+
+		uint32_t v = static_cast<uint32_t>(x);
+		v *= 0xd2a80a3f;
+		v += static_cast<uint32_t>(y);
+		v ^= (v >> 9);
+		v += 0xa884f197;
+		v ^= (v >> 11);
+		v *= 0x6C736F4B;
+		v ^= (v >> 13);
+		v += 0xB79F3ABB;
+		v ^= (v >> 15);
+		v *= 0x1b56c4f5;
+		v ^= (v >> 17);
+
+		uint32_t range = (static_cast<uint32_t>(max) - static_cast<uint32_t>(min)) + 1;
 		return min + static_cast<int>(v % range);
 }
 

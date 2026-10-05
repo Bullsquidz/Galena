@@ -37,17 +37,11 @@ void Player::drawInventory(SDL_Renderer* renderer){
 		for (int i = 0; i < inventory.size(); i++){
 				InventoryItem item = inventory.at(i);
 				
-		
-				
 				itemDict[item.id].texture.render(renderer, 
 								fvec2(windowPos.x + borderSize, 
 										windowPos.y + borderSize  + (i * textSize)),
 								ivec2(textSize, textSize));
 				
-
-
-
-
 				std::string message = itemDict[item.id].name;
 				if (item.amount > 1)
 						message = itemDict[item.id].name + " x"+ std::to_string(item.amount);
@@ -82,6 +76,9 @@ ivec2 Player::inputMovement(){
 
 		return dir;
 }
+
+
+int speedMultiplier = 5;
 bool Player::movement(double deltaTime, ivec2 dir){
 		if (state == states::IDLE){
 				if (dir.x == 0 && dir.y == 0)
@@ -93,7 +90,7 @@ bool Player::movement(double deltaTime, ivec2 dir){
 				xb = xa + static_cast<float>(dir.x * cellSize);
 				ya = pos.y; 
 				yb = ya + static_cast<float>(dir.y * cellSize);
-				t = deltaTime * 5;
+				t = deltaTime * speedMultiplier;
 
 				state = states::MOVING;
 		}
@@ -107,7 +104,7 @@ bool Player::movement(double deltaTime, ivec2 dir){
 				}
 
 				addPos(xa,xb,ya,yb,t);
-				t += deltaTime * 5;
+				t += deltaTime * speedMultiplier;
 		}
 
 		return false;
