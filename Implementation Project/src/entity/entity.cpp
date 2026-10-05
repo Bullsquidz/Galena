@@ -28,10 +28,14 @@ void NPC::interact(){
 				++dialogueIndex;
 				statusMessage.clear();
 		}
+		else {
+			close();
+		}
 }
 
 void NPC::close(){
 		open = false;
+		statusMessage.clear();
 }
 
 bool NPC::purchase(Player& player, size_t stockIndex){
