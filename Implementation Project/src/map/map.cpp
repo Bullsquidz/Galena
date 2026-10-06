@@ -3,35 +3,14 @@
 Map::Map(){
 }
 
-ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
+bool Map::checkTileBounds(fvec2 pos, ivec2& dir){
 		ivec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
-		if (!tileDict[valueMap[targetPos.y][targetPos.x]].passable)
-				return ivec2(0,0);
-		
-		for (int i = 0; i < entityList.size(); i++){
-				if (entityList.at(i).pos == targetPos){
-
-						//DAMAGE THE DUDE
-						//
-						if (entityList.at(i).health <= 1)
-								entityList.erase(entityList.begin() + i);
-						else
-								entityList.at(i).health -= 1;
-
-
-						return ivec2(0,0);
-				}
+		if (!tileDict[valueMap[targetPos.y][targetPos.x]].passable){
+				dir = ivec2(0,0);
+				return true;
 		}
-
-		return dir;
-}
-
-void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
-		itemList.push_back({id,p,amount});
-}
-
-void Map::placeEntity(uint8_t id, ivec2 p){
-		entityList.push_back({id, entityDict.at(id).maxHealth, p});
+		
+		return false;
 }
 
 //Squirrel Noise! it can be use produce the same random number for that position!
@@ -95,31 +74,5 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 														y * cellSize - pos.y + HALFSH - halfCS));
 				}
 		}
-
-		//DRAW OBJS
-		for (int i = 0; i < itemList.size(); i++){
-				Item* item = &itemDict[itemList.at(i).id];
-				item->texture.render(renderer,
-								fvec2(itemList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
-										itemList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
-		}
-		
-		//DRAW ENTITIES
-		for (int i = 0; i < entityList.size(); i++){
-				EntityPROP* entity = &entityDict[entityList.at(i).id];
-				entity->texture.render(renderer,
-								fvec2(entityList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
-										entityList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
-
-		}
-
-		
-		//DRAW PLAYER
-		tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
-
-
-
-
-
 }
 

@@ -5,31 +5,90 @@
 #include "item/item.h"
 #include "essentials/HELL.h"
 #include "texture/textureTown.h"
+#include <cmath>
 
-struct Entity{
-		uint8_t id;
-		uint8_t health;
-		ivec2 pos;
-};
-
-
-struct EntityPROP{
+struct EntityENTRY{
 		std::string name;
 		Texture texture;
 		uint8_t maxHealth;
 		uint8_t damage;
-		uint8_t speed; //I WANT ENTITIES TO MOVE AT DIFFERENT PACES IN THE FUTURE. FOR NOW, 0 FOR STATIC ENTITIES, 1 FOR MOVING ENTITIES.
+		uint8_t speed; 
 
-		std::vector<InventoryItem*> possibleDrops = {};
-		InventoryItem* dedicatedDrop = nullptr;
+		std::vector<Item*> possibleDrops = {};
+		Item* dedicatedDrop = nullptr;
 };
+
+class Entity{
+		public:
+
+				Entity(EntityENTRY *e, fvec2 p = {0,0}) { 
+						entry = e; 
+						if (p.x != 0 || p.y != 0) 
+								setPos(p);
+
+						health = e->maxHealth;
+						maxHealth = health;
+				}
+				Entity() : entry(nullptr) {}
+				fvec2 getPos() { return pos; }
+				void setPos(fvec2 p) { pos = curPos = nxtPos = p; }
+
+				ivec2& 	getDir()					{ return dir; }
+				void 		setDir(ivec2 d) 	{ dir = d; }
+				
+				void setTargetPosition() {
+						nxtPos.x = pos.x + (cellSize * dir.x);
+						nxtPos.y = pos.y + (cellSize * dir.y);
+				}
+				void lerpPos(double t) {
+						pos.x = std::lerp(curPos.x, nxtPos.x, t);
+						pos.y = std::lerp(curPos.y, nxtPos.y, t);
+				
+						if (t == 1){
+								setPos(pos);
+						}
+				}
+
+				void takeDamage(uint8_t damage){
+						if (damage > health)
+								health = 0;
+						else
+								health -= damage;
+
+				}
+				uint8_t getHealth() { return health; }
+				uint8_t getDamage() { return damage; }
+				virtual std::string getName() const {return entry->name;}
+				EntityENTRY* getEntry() { return entry; }
+				void kill() { dead = true; }
+				bool isDead() { return dead; }
+		protected:
+
+				int health;
+				int maxHealth;
+				bool dead = false;
+
+				ivec2 dir;
+				fvec2 pos;
+				fvec2 curPos;
+				fvec2 nxtPos;
+		private:
+				EntityENTRY* entry = nullptr;
+				uint8_t damage = 1;
+				uint8_t resistance = 1;
+};
+
+
+
 
 enum ENTITY{
 		TEST_DUMMY
 };
 
-inline std::vector<EntityPROP> entityDict = {
+inline std::vector<EntityENTRY> entityDict = {
 		{"Test Dummy", Texture("testDummy.png"), 15, 0, 0}
 };
+
+
 
 #endif

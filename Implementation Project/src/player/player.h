@@ -7,39 +7,56 @@
 #include <vector>
 #include "item/item.h"
 #include "font/font.h"
+#include "essentials/timeWizard.h"
+#include "entity/entity.h"
 
-class Player{
+
+enum PLAYERACTION{
+		NONE,
+		EXAMINE
+};
+
+enum Class{
+		Warrior,
+		Thief,
+		Mage,
+};
+
+class Player : public Entity{
 		public:
+				Player(uint8_t v, uint8_t s, uint8_t r, uint8_t a){ 
+						vitality=(v);
+						maxHealth = 5 * vitality;
+						health = maxHealth;
+						strength=(s); 
+						resistance=(r); 
+						agility=(a);
+				};
 				Player();
-				ivec2 inputMovement();
-				bool movement(double deltaTime, ivec2 dir);
-				bool addPos(float xa, float xb, float ya, float yb, double t);
-				void setTPos(int x, int y);
-				fvec2 getPos();
-				ivec2 getTPos();
-				bool inventoryOpen() { return inInventory;}
+				void input();
+
+
 
 				//InventoryRelated
-				//
-				void addItemToInventory(std::vector<GroundItem>* items);
 				void drawInventory(SDL_Renderer* renderer);
+				void drawUI(SDL_Renderer* renderer);
+				bool inventoryOpen() { return inInventory; }
+				
+				//Movement Related 
+				std::string getName() const override { return name; }
+
+				//Combat Related
+				uint8_t getDamage() { return strength; }
+				std::vector<Item> inventory;
+
 		private:
-				fvec2 pos;
-				ivec2 tPos;
-			
-				//Movementshit
-				float xa, xb, ya, yb;
-				double t = 0;
-
-				states state = states::IDLE;
-
-
 				//Class shit
-				//
-
-
+				std::string name = "DANI";
 				bool inInventory = false;
-				std::vector<InventoryItem> inventory;
+				uint8_t vitality = 0;
+				uint8_t strength = 0;
+				uint8_t resistance = 0;
+				uint8_t agility = 0;
 };
 
 #endif

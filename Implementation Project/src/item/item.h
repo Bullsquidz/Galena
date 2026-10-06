@@ -11,20 +11,13 @@
 #define SINGLE 	0
 #define STACK 	1
 
-
-struct GroundItem{
-		uint8_t id;
-		ivec2 pos;
-		uint8_t amount = 1;
-
-};
-
-struct InventoryItem{
-		uint8_t id;
-		uint8_t amount = 1;
-};
-
 struct Item{
+		uint8_t id;
+		fvec2 pos;
+		uint8_t amount = 1;
+};
+
+struct ItemENTRY{
 		std::string name;
 		uint8_t itemType;
 		Texture texture;
@@ -42,7 +35,7 @@ enum ITEM{
 		BLUE_POTION
 };
 
-inline std::vector<Item> itemDict = {
+inline std::vector<ItemENTRY> itemDict = {
 		{"Sword", 				WEAPON, 		Texture("sword.png"), 				SINGLE},
 		{"Red Potion", 		CONSUMABLE, Texture("potion_red.png"), 		STACK},
 		{"Green Potion", 	CONSUMABLE, Texture("potion_green.png"), 	STACK},

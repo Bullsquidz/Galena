@@ -5,6 +5,6 @@ void printText(SDL_Renderer* renderer, std::string message, fvec2 pos, uint8_t s
 		for (int i = 0; i < message.size(); i++){
 				p.x = pos.x + (size * i);
 				p.y = pos.y;
-				alphabet.at(std::tolower(message[i])).render(renderer, p, ivec2(size, size));
+				alphabet.at(message[i]).render(renderer, p, ivec2(size, size));
 		}
 }
