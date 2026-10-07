@@ -1,74 +1,16 @@
 #include "player.h"
 #include "essentials/HELL.h"
 
+
 Player::Player(){
 		pos.x = 0;
 		pos.y = 0;
-		tPos.x = 0;
-		tPos.y = 0;
 }
 
-bool Player::addPos(float xa, float xb, float ya, float yb, double t){
-		pos.x = std::lerp(xa, xb, t);
-		pos.y = std::lerp(ya, yb, t);
-		
-		if (pos.x == xb && pos.y == yb){
-				tPos.x = pos.x;
-				tPos.y = pos.y;
-				return true;
-		} else {
-				//SDL_Log("%f, %f", pos.x, pos.y);
-				return false;
-		}
-}
-
-void Player::drawInventory(SDL_Renderer* renderer){
-
-		fvec2 windowPos(50, 325);
-		fvec2 windowSize(400,150);
-
-		float borderSize = 4;
-		float textSize = 16;
-
-
-		SDL_FRect backRect = {windowPos.x, windowPos.y, windowSize.x, windowSize.y};
-		SDL_RenderFillRect(renderer, &backRect);
-
-		for (int i = 0; i < inventory.size(); i++){
-				InventoryItem item = inventory.at(i);
-				
-		
-				
-				itemDict[item.id].texture.render(renderer, 
-								fvec2(windowPos.x + borderSize, 
-										windowPos.y + borderSize  + (i * textSize)),
-								ivec2(textSize, textSize));
-				
-
-
-
-
-				std::string message = itemDict[item.id].name;
-				if (item.amount > 1)
-						message = itemDict[item.id].name + " x"+ std::to_string(item.amount);
-				
-
-
-				printText(renderer, message, 
-								fvec2(windowPos.x + borderSize + textSize, 
-										windowPos.y + borderSize + (i * textSize)), 
-								textSize);
-		}
-
-}
-
-
-ivec2 Player::inputMovement(){
-
+void Player::input(){
 		const bool *key = SDL_GetKeyboardState(NULL);
+		dir = ivec2(0,0);
 
-		ivec2 dir(0,0);
-	
 		if (!inInventory){
 				if (key[SDL_SCANCODE_D]) dir.x += 1;
 				if (key[SDL_SCANCODE_A]) dir.x -= 1;
@@ -78,84 +20,67 @@ ivec2 Player::inputMovement(){
 
 		if (!inInventory && key[SDL_SCANCODE_TAB]) inInventory = true;
 		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
-
-
-		return dir;
 }
-bool Player::movement(double deltaTime, ivec2 dir){
-		if (state == states::IDLE){
-				if (dir.x == 0 && dir.y == 0)
-						return false;
 
-				//SDL_Log("STARTING TO MOVE");
+void Player::drawInventory(SDL_Renderer* renderer){
+
+		float borderSize = 4;
+		float textSize = 16;
+		float iconSize = 32;
+
+		fvec2 windowSize(400,iconSize * 10);
+		fvec2 windowPos(SCREENWIDTH/2 - windowSize.x/2, SCREENHEIGHT - 200 - windowSize.y);
+
+
+
+		SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
+		SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
+		SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+		SDL_RenderFillRect(renderer, &outline);
+		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
+		SDL_RenderFillRect(renderer, &backRect);
+
+		for (int i = 0; i < inventory.size(); i++){
+				Item item = inventory.at(i);
 				
-				xa = pos.x; 
-				xb = xa + static_cast<float>(dir.x * cellSize);
-				ya = pos.y; 
-				yb = ya + static_cast<float>(dir.y * cellSize);
-				t = deltaTime * 5;
+				itemDict[item.id].texture.render(renderer, 
+								fvec2(windowPos.x + borderSize, 
+										windowPos.y + borderSize  + (i * iconSize)),
+								ivec2(iconSize, iconSize));
+				
+				std::string message = itemDict[item.id].name;
+				if (item.amount > 1)
+						message = itemDict[item.id].name + " x"+ std::to_string(item.amount);
+				
 
-				state = states::MOVING;
+
+				printText(renderer, message, 
+								fvec2(windowPos.x + borderSize + textSize + iconSize, 
+										windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+								textSize);
 		}
 
-		if (state == states::MOVING){
-				if (t >= 0.99f){
-						addPos(xa,xb,ya,yb,1);
-						state = states::IDLE;
+}
 
-						return true;
-				}
+void Player::drawUI(SDL_Renderer* renderer){
+		int textSize = 8;
+		float padding = 8;
 
-				addPos(xa,xb,ya,yb,t);
-				t += deltaTime * 5;
+		fvec2 healthBarPos(5, SCREENHEIGHT - 20);
+		fvec2 healthBarSize(textSize * (maxHealth + 2) + padding, textSize + padding);
+		std::string msg = "H ";
+		for (int i = 0; i < maxHealth; i++){
+				if (i <= health)
+						msg += "o";
+				else
+						msg += ".";
 		}
+		SDL_FRect outline = 	{healthBarPos.x - 1, healthBarPos.y - 1, healthBarSize.x + 2, healthBarSize.y + 2};
+		SDL_FRect backRect = 	{healthBarPos.x, healthBarPos.y , healthBarSize.x, healthBarSize.y};
+		SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+		SDL_RenderFillRect(renderer, &outline);
+		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
+		SDL_RenderFillRect(renderer, &backRect);
 
-		return false;
-}
-
-
-void Player::setTPos(int x, int y){
-		tPos.x = x;
-		tPos.y = y;
-		pos.x = tPos.x;
-		pos.y = tPos.y;
-}
-
-fvec2 Player::getPos(){
-		return pos;
-}
-
-ivec2 Player::getTPos(){ return tPos; }
-
-
-
-void Player::addItemToInventory(std::vector<GroundItem>* items){
-
-		for (int i = 0; i < items->size(); i++){
-				if (items->at(i).pos.x == tPos.x / cellSize &&
-								items->at(i).pos.y == tPos.y / cellSize){
-						GroundItem groundItem = items->at(i);
-
-
-						if (itemDict[groundItem.id].stack){
-								for (int i = 0; i < inventory.size(); i++){
-										if (inventory.at(i).id == groundItem.id){
-												inventory.at(i).amount += groundItem.amount;
-												SDL_Log("Picked up %s <Existing>", itemDict[groundItem.id].name.c_str());
-												items->erase(items->begin() + i);
-												return;
-										}
-								}
-
-						}
-						
-						inventory.push_back({groundItem.id, groundItem.amount});
-						SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
-
-						items->erase(items->begin() + i);
-				}
-
-				//SDL_Log("%s : <%d %d>", itemDict[items->at(i).id].name.c_str(), items->at(i).pos.x, items->at(i).pos.y);
-		}
-		//SDL_Log("PLAYER <%d %d>\n\n\n", tPos.x / cellSize, tPos.y/ cellSize);
+		printText(renderer, msg, fvec2(healthBarPos.x + padding/2, healthBarPos.y + padding/2), 8);
 }

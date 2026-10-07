@@ -3,11 +3,14 @@
 Map::Map(){
 }
 
-ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
-		if (!tileDict[valueMap[(pos.y / cellSize) + dir.y][(pos.x / cellSize) + dir.x]].passable)
-				return ivec2(0,0);
+bool Map::checkTileBounds(fvec2 pos, ivec2& dir){
+		ivec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
+		if (!tileDict[valueMap[targetPos.y][targetPos.x]].passable){
+				dir = ivec2(0,0);
+				return true;
+		}
 		
-		return dir;
+		return false;
 }
 
 void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
@@ -16,24 +19,30 @@ void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
 
 
 //Squirrel Noise! it can be use produce the same random number for that position!
-//Kinda sick actually, obviously napped but it was by far more simpler than using
-//a completely new 2D uint4 array for just the variation that each tile can appear as.
+//Kinda sick actually, far more simpler than using a completely new 2D uint4 array 
+//	for just the variation that each tile can appear as.
+//SNIPPET: http://eiserloh.net/noise/SquirrelNoise5.hpp
+//Updated to follow SquirrelNoise5.
 uint32_t squirrel(int x, int y, int min, int max){
-		uint32_t v = static_cast<uint32_t>(x) * 0x1f1f1f1f 
-										^ static_cast<uint32_t>(y) * 0x5d5d5d5d
-										^ 0;
-		v *= 0xb5297a4d;
-    v ^= (v >> 8);
-    v += 0x68e31da4;
-    v ^= (v << 8);
-    v *= 0x1b56c4f9;
-    v ^= (v >> 13);
-		uint32_t range = (static_cast<uint32_t>(max)- static_cast<uint32_t>(min))+1;
+
+		uint32_t v = static_cast<uint32_t>(x);
+		v *= 0xd2a80a3f;
+		v += static_cast<uint32_t>(y);
+		v ^= (v >> 9);
+		v += 0xa884f197;
+		v ^= (v >> 11);
+		v *= 0x6C736F4B;
+		v ^= (v >> 13);
+		v += 0xB79F3ABB;
+		v ^= (v >> 15);
+		v *= 0x1b56c4f5;
+		v ^= (v >> 17);
+
+		uint32_t range = (static_cast<uint32_t>(max) - static_cast<uint32_t>(min)) + 1;
 		return min + static_cast<int>(v % range);
 }
 
 void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
-
 
 		//This simply adjusts the view border so tiles will only be drawn if its 
 		//	in view of the camera while centering on player position.
@@ -70,27 +79,5 @@ textureID = static_cast<uint8_t>(squirrel(x,y, 0, tile->textures.size()-1));
 														y * cellSize - pos.y + HALFSH - halfCS));
 				}
 		}
-
-		
-		//DRAW OBJS
-		for (int i = 0; i < itemList.size(); i++){
-				Item* item = &itemDict[itemList.at(i).id];
-				item->texture.render(renderer,
-								fvec2(itemList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
-										itemList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
-		}
-		
-
-		//DRAW PLAYER
-		//
-		
-		tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
-
-
-		//DRAW ENTITIES
-		//
-		//
-
-
 }
 
