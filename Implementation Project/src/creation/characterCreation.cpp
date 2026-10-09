@@ -100,8 +100,6 @@ void CharacterCreation::handleEvent(const SDL_Event& e){
 
 void CharacterCreation::draw(SDL_Renderer* renderer, double clock){
 
-
-
 	if (stage == "Name"){
 		//printText(renderer, "What is your name?", fvec2(50, 150), 16);
 		printText(renderer, "What is your name?", fvec2(180, 160), 8);

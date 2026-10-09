@@ -44,8 +44,8 @@ bool Game::INIT(){
 			// }
 	
 	if(level==0){
-			player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
-			player->setTPos(15*cellSize, 15*cellSize);}
+		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
+		player->setTPos(15*cellSize, 15*cellSize);}
 
 	return true;
 }
@@ -80,9 +80,9 @@ void Game::LOGIC(){
 
 			player->setTargetPosition();
 			//For testing
-			SDL_Log("Before rotation: %d", entityManager.isPlayerTurn());
+			//SDL_Log("Before rotation: %d", entityManager.isPlayerTurn());
 			entityManager.rotateTurn();
-			SDL_Log("After rotation: %d", entityManager.isPlayerTurn());
+			//SDL_Log("After rotation: %d", entityManager.isPlayerTurn());
 			
 			
 			

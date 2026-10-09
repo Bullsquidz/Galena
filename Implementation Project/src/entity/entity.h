@@ -9,76 +9,76 @@
 #include <algorithm>
 
 struct EntityENTRY{
-		std::string name;
-		Texture texture;
-		uint8_t maxHealth;
-		uint8_t damage;
-		uint8_t speed; 
+	std::string name;
+	Texture texture;
+	uint8_t maxHealth;
+	uint8_t damage;
+	uint8_t speed; 
 
-		std::vector<Item*> possibleDrops = {};
-		Item* dedicatedDrop = nullptr;
+	std::vector<Item*> possibleDrops = {};
+	Item* dedicatedDrop = nullptr;
 };
 
 class Entity{
 	public:
 
-				Entity(EntityENTRY *e, fvec2 p = {0,0}) { 
-					entry = e; 
-					if (p.x != 0 || p.y != 0) 
-						setPos(p);
+		Entity(EntityENTRY *e, fvec2 p = {0,0}) { 
+			entry = e; 
+			if (p.x != 0 || p.y != 0) 
+				setPos(p);
 
-					health = e->maxHealth;
-					maxHealth = health;
-				}
-				Entity() : entry(nullptr) {}
-				fvec2 getPos() { return pos; }
-				void setPos(fvec2 p) { pos = curPos = nxtPos = p; }
+			health = e->maxHealth;
+			maxHealth = health;
+		}
+		Entity() : entry(nullptr) {}
+		fvec2 getPos() { return pos; }
+		void setPos(fvec2 p) { pos = curPos = nxtPos = p; }
 
-				ivec2& 	getDir()					{ return dir; }
-				void 		setDir(ivec2 d) 	{ dir = d; }
-				
-				void setTargetPosition() {
-					nxtPos.x = pos.x + (cellSize * dir.x);
-					nxtPos.y = pos.y + (cellSize * dir.y);
-				}
-				void lerpPos(double t) {
-					t=std::clamp(t,0.0,1.0);
-					pos.x = std::lerp(curPos.x, nxtPos.x, t);
-					pos.y = std::lerp(curPos.y, nxtPos.y, t);
-			
-					if (t >= 1){
-							setPos(pos);
-					}
-				}
+		ivec2& 	getDir()					{ return dir; }
+		void 		setDir(ivec2 d) 	{ dir = d; }
+		
+		void setTargetPosition() {
+			nxtPos.x = pos.x + (cellSize * dir.x);
+			nxtPos.y = pos.y + (cellSize * dir.y);
+		}
+		void lerpPos(double t) {
+			t=std::clamp(t,0.0,1.0);
+			pos.x = std::lerp(curPos.x, nxtPos.x, t);
+			pos.y = std::lerp(curPos.y, nxtPos.y, t);
+	
+			if (t >= 1){
+				setPos(pos);
+			}
+		}
 
-				void takeDamage(uint8_t damage){
-						if (damage > health)
-								health = 0;
-						else
-								health -= damage;
+		void takeDamage(uint8_t damage){
+			if (damage > health)
+				health = 0;
+			else
+				health -= damage;
 
-				}
-				uint8_t getHealth() { return health; }
-				virtual uint8_t getDamage() const { return damage; }
+		}
+		uint8_t getHealth() { return health; }
+		virtual uint8_t getDamage() const { return damage; }
 
-				virtual std::string getName() const {return entry->name;}
-				EntityENTRY* getEntry() { return entry; }
-				void kill() { dead = true; }
-				bool isDead() { return dead; }
-		protected:
+		virtual std::string getName() const {return entry->name;}
+		EntityENTRY* getEntry() { return entry; }
+		void kill() { dead = true; }
+		bool isDead() { return dead; }
+	protected:
 
-				int health;
-				int maxHealth;
-				bool dead = false;
+		int health;
+		int maxHealth;
+		bool dead = false;
 
-				ivec2 dir;
-				fvec2 pos;
-				fvec2 curPos;
-				fvec2 nxtPos;
-		private:
-				EntityENTRY* entry = nullptr;
-				uint8_t damage = 1;
-				uint8_t resistance = 1;
+		ivec2 dir;
+		fvec2 pos;
+		fvec2 curPos;
+		fvec2 nxtPos;
+	private:
+		EntityENTRY* entry = nullptr;
+		uint8_t damage = 1;
+		uint8_t resistance = 1;
 };
 
 
