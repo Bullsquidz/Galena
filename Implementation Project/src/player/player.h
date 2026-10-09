@@ -4,6 +4,7 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <string>
 #include <vector>
 #include "item/item.h"
 #include "font/font.h"
@@ -49,12 +50,22 @@ class Player : public Entity{
 				uint8_t getDamage() { return strength; }
 				std::vector<Item> inventory;
 
+				//Character related
+				//
+				void setCharacter(const std::string& name, Class c, Attributes a);
+				const std::string& getName() const { return playerName; }
+				Class              getPlayerClass() const { return playerClass; }
+				Attributes         getAttributes()  const { return attributes; }
+
+
 				//InventoryRelated
 				//
 				void addItemToInventory(Item items);
 		private:
 				//Class shit
 				std::string name = "DANI";
+				Class       playerClass = Warrior;
+				Attributes  attributes;
 				bool inInventory = false;
 				uint8_t vitality = 0;
 				uint8_t strength = 0;

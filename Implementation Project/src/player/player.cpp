@@ -22,6 +22,28 @@ void Player::input(){
 		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
 }
 
+
+void Player::setCharacter(const std::string& name, Class c, Attributes a){
+		playerName  = name;
+		playerClass = c;
+		attributes  = a;
+}
+
+bool Player::addPos(float xa, float xb, float ya, float yb, double t){
+		pos.x = std::lerp(xa, xb, t);
+		pos.y = std::lerp(ya, yb, t);
+		
+		if (pos.x == xb && pos.y == yb){
+				tPos.x = pos.x;
+				tPos.y = pos.y;
+				return true;
+		} else {
+				//SDL_Log("%f, %f", pos.x, pos.y);
+				return false;
+		}
+}
+
+
 void Player::drawInventory(SDL_Renderer* renderer){
 
 		float borderSize = 4;
