@@ -44,8 +44,8 @@ void CharacterCreation::confirmName(){
 }
 
 void CharacterCreation::chooseClass(int index){
-		if (index < 0 || index >= static_cast<int>(options.size()))
-			return;
+	if (index < 0 || index >= static_cast<int>(options.size()))
+		return;
 
 	chosenClass = options[index].name;
 	chosenAttrs = options[index].attrs;
@@ -64,15 +64,14 @@ int CharacterCreation::hitTest(float x, float y) const{
 	if (x >= o.pos.x && x <= o.pos.x + o.size.x && y >= o.pos.y && y <= o.pos.y + o.size.y)
 		return i;
 	}
-
 	return -1;
 }
 
 void CharacterCreation::handleEvent(const SDL_Event& e){
 	if (stage == "Name"){
 		if (e.type == SDL_EVENT_TEXT_INPUT){
-				if (name.size() < MAX_NAME_LENGTH)
-					name += e.text.text;
+			if (name.size() < MAX_NAME_LENGTH)
+				name += e.text.text;
 		}
 		else if (e.type == SDL_EVENT_KEY_DOWN){
 			if (e.key.key == SDLK_BACKSPACE && !name.empty())
@@ -81,6 +80,7 @@ void CharacterCreation::handleEvent(const SDL_Event& e){
 				confirmName();
 		}
 	}
+	
 	else if (stage == "Class"){
 		if (e.type == SDL_EVENT_MOUSE_MOTION){
 			hovered = hitTest(e.motion.x, e.motion.y);

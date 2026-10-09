@@ -115,6 +115,8 @@ void Game::DRAW(){
 }
 
 void Game::RUN(){
+	if(!INIT()){//runs init so it should read adjust the location data of the player
+		return;}
 
 
 
@@ -186,9 +188,7 @@ void Game::RUN(){
 		}	
 
 		if(gameState=="Creation" && creation.isDone()){
-			if(!INIT()){//runs init so it should read adjust the location data of the player
-				return;
-			}
+			
 
 			
 	

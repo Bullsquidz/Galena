@@ -7,9 +7,10 @@ void printText(SDL_Renderer* renderer, std::string message, fvec2 pos, uint8_t s
 		char lower = static_cast<char>(std::tolower(c));
 
 		auto it = alphabet.find(lower);
-		if (it == alphabet.end())
+		if (it == alphabet.end()){
 			SDL_Log("Missing: %c",lower);
 			continue;   // skip unsupported character
+		}
 
 		p.x = pos.x + (size * i);
 		p.y = pos.y;
