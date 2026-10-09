@@ -1,42 +1,53 @@
 #include "game.h"
+#include "creation/characterCreation.h"
 
 Game::Game(SDL_Window* w, SDL_Renderer* r){
-		window = w;
-		renderer = r;
-		SDL_zero(e);
+	window = w;
+	renderer = r;
+	SDL_zero(e);
 }
 
 
 
 enum class GameState{
-		CREATION,
-		PLAYING
+	CREATION,
+	PLAYING
 };
 
 
 void Game::CLOSE(){
-		destroyTextures();
-		player = nullptr;
+	destroyTextures();
+	player = nullptr;
 }
 
 bool Game::INIT(){
-		if (!initTextures(renderer))
-				return false;
+	if (!initTextures(renderer))
+		return false;
 
-		player = entityManager.createPlayer(20, 3, 1, 1);
-		//In the future, this can be done through a script or something where it comes from some file.
-		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
+	player=entityManager.createPlayer(20, 3, 1, 1,fvec2(15*cellSize, 15*cellSize));
+	//In the future, this can be done through a script or something where it comes from some file.
 
-		entityManager.placeItem(RED_POTION, fvec2(12,12));
-		entityManager.placeItem(RED_POTION, fvec2(12,13));
-		entityManager.placeItem(GREEN_POTION, fvec2(11,27));
-		entityManager.placeItem(BLUE_POTION, fvec2(29, 8));
-		entityManager.placeItem(SWORD, fvec2(15,12));
-		entityManager.placeEntity(TEST_DUMMY, fvec2(30,18));
-		entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
-		entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
 
-		return true;
+	entityManager.placeItem(RED_POTION, fvec2(12,12));
+	entityManager.placeItem(RED_POTION, fvec2(12,13));
+	entityManager.placeItem(GREEN_POTION, fvec2(11,27));
+	entityManager.placeItem(BLUE_POTION, fvec2(29, 8));
+	entityManager.placeItem(SWORD, fvec2(15,12));
+	entityManager.placeEntity(TEST_DUMMY, fvec2(30,18));
+	entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
+	entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
+
+
+
+	// if(level==0){//For setting up the character and for testing purposes on later levels alter the parameter
+			// 	player->setPos(fvec2(15 * cellSize, 15 * cellSize));
+			// }
+	
+	if(level==0){
+			player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
+			player->setTPos(15*cellSize, 15*cellSize);}
+
+	return true;
 }
 
 
@@ -48,77 +59,78 @@ void Game::LOGIC(){
 	fpsCounter = std::to_string(static_cast<uint8_t>(std::round(timeWizard.getCurTime())));
 	clock += deltaTime;
 
-	
 
 
+	//Mob Logic is under here
+	if (entityManager.isPlayerTurn()) {
+		//made for testing
+		SDL_Log("Player turn active!");
 
-//Mob Logic is under here
-if (entityManager.isPlayerTurn()) {
-			player->input();
+		//Grabs the user's input
+		player->input();
 
-			if (player->getDir().x != 0 || player->getDir().y != 0) {
-					map.checkTileBounds(player->getPos(), player->getDir());
-					Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
-					if (targetEntity){
-							entityManager.combat(*player, *targetEntity);
-					}
-
-					player->setTargetPosition();
-					entityManager.rotateTurn();
+		if(player->getDir().x != 0 || player->getDir().y != 0) {
+			//Made for testing
+			SDL_Log("Movement key pressed! Dir: %d, %d", player->getDir().x, player->getDir().y);
+			map.checkTileBounds(player->getPos(), player->getDir());
+			Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
+			if (targetEntity){
+				entityManager.combat(*player, *targetEntity);
 			}
-	} else {
-			entityManager.moveEntities();
+
+			player->setTargetPosition();
+			//For testing
+			SDL_Log("Before rotation: %d", entityManager.isPlayerTurn());
+			entityManager.rotateTurn();
+			SDL_Log("After rotation: %d", entityManager.isPlayerTurn());
+			
+			
+			
+		}
+	} else{
+		entityManager.moveEntities();
 	}
-
-
 
 
 
 }
 
 void Game::DRAW(){
-		SDL_SetRenderDrawColor(renderer, 0,0,0,255);
-		SDL_RenderClear(renderer);
-		//Blacks out screen from previous frame.
 
 
-
-		map.draw(renderer, player->getPos(), (clock));
-		entityManager.draw(renderer, player->getPos());	
-
-
-		//UI
-		player->drawUI(renderer);
-		if (player->inventoryOpen())
-				player->drawInventory(renderer);
+	map.draw(renderer, player->getPos(), (clock));
+	entityManager.draw(renderer, player->getPos());	
 
 
-		//FPS COUNTER
-		printText(renderer, fpsCounter, fvec2(0,0), 8);
+	//UI
+	player->drawUI(renderer);
+	if (player->inventoryOpen())
+			player->drawInventory(renderer);
 
 
+	//FPS COUNTER
+	printText(renderer, fpsCounter, fvec2(0,0), 8);
 
-
-		//Show to screen.
-		SDL_RenderPresent(renderer);
-		//timeWizard.frameCap();
+	//timeWizard.frameCap();
 }
 
 void Game::RUN(){
-	if(!INIT())//runs init so it should read adjust the location data of the player
-			return;
 
 
-		
-	if(level=0){
-		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
-	}
+
+	//These variables are for creating the player class selection screen
+	std::string gameState="Creation";
+	CharacterCreation creation;
+	creation.start(window);
 
 	//Audio Variables and Audio handlers
-	
 	bool music_playing = false;//Tells uf there is music currently playing in the background or not
-
 	MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);//Creat the mixer device for audio stuff
+
+
+
+
+
 
 
 	if(!mixer){
@@ -168,20 +180,50 @@ void Game::RUN(){
 
 		SDL_DestroyProperties(PlayingMusic);}
 
+
+	while(!quit){
+		while(SDL_PollEvent(&e)){//Create SDL event for quiting
+			if(e.type==SDL_EVENT_QUIT){
+				quit=true;
+				break;}
+		
+			if(gameState=="Creation"){//Attatches the event towards creating the class creation window
+				creation.handleEvent(e);
+			}
+		}	
+
+		if(gameState=="Creation" && creation.isDone()){
+			if(!INIT()){//runs init so it should read adjust the location data of the player
+				return;
+			}
+
+			
 	
 
+		player->setCharacter(creation.getName(),creation.getChosenClass(),creation.getChosenAttributes());
+		
+		gameState="Playing";}//Makes it so we can switch screens from characterCreation to map visuals
+	
+		
 
 
-	//Looping logic for player/enemy logical and Scene Scoping
-	while(!quit){
-		while(SDL_PollEvent(&e)){
-			if (e.type == SDL_EVENT_QUIT) 
-				quit = true;
+		SDL_SetRenderDrawColor(renderer,0,0,0,255);
+		SDL_RenderClear(renderer);//Removes the previous display from user's window
+
+		if(gameState=="Creation"){
+			creation.draw(renderer,clock);
 		}
+		else{
 
 			LOGIC();
 			DRAW();
+		}
+
+
+		SDL_RenderPresent(renderer);//Presents the new display to the user's window
+		
 	}
+
 	CLOSE();
 }
 

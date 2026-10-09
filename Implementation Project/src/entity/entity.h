@@ -6,6 +6,7 @@
 #include "essentials/HELL.h"
 #include "texture/textureTown.h"
 #include <cmath>
+#include <algorithm>
 
 struct EntityENTRY{
 		std::string name;
@@ -19,15 +20,15 @@ struct EntityENTRY{
 };
 
 class Entity{
-		public:
+	public:
 
 				Entity(EntityENTRY *e, fvec2 p = {0,0}) { 
-						entry = e; 
-						if (p.x != 0 || p.y != 0) 
-								setPos(p);
+					entry = e; 
+					if (p.x != 0 || p.y != 0) 
+						setPos(p);
 
-						health = e->maxHealth;
-						maxHealth = health;
+					health = e->maxHealth;
+					maxHealth = health;
 				}
 				Entity() : entry(nullptr) {}
 				fvec2 getPos() { return pos; }
@@ -37,16 +38,17 @@ class Entity{
 				void 		setDir(ivec2 d) 	{ dir = d; }
 				
 				void setTargetPosition() {
-						nxtPos.x = pos.x + (cellSize * dir.x);
-						nxtPos.y = pos.y + (cellSize * dir.y);
+					nxtPos.x = pos.x + (cellSize * dir.x);
+					nxtPos.y = pos.y + (cellSize * dir.y);
 				}
 				void lerpPos(double t) {
-						pos.x = std::lerp(curPos.x, nxtPos.x, t);
-						pos.y = std::lerp(curPos.y, nxtPos.y, t);
-				
-						if (t == 1){
-								setPos(pos);
-						}
+					t=std::clamp(t,0.0,1.0);
+					pos.x = std::lerp(curPos.x, nxtPos.x, t);
+					pos.y = std::lerp(curPos.y, nxtPos.y, t);
+			
+					if (t >= 1){
+							setPos(pos);
+					}
 				}
 
 				void takeDamage(uint8_t damage){
@@ -57,7 +59,8 @@ class Entity{
 
 				}
 				uint8_t getHealth() { return health; }
-				uint8_t getDamage() { return damage; }
+				virtual uint8_t getDamage() const { return damage; }
+
 				virtual std::string getName() const {return entry->name;}
 				EntityENTRY* getEntry() { return entry; }
 				void kill() { dead = true; }

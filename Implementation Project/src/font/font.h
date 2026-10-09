@@ -33,7 +33,7 @@ inline std::map<char, Texture> alphabet = {
 		{'W', Texture("font/W.png")},
 		{'X', Texture("font/X.png")},
 		{'Y', Texture("font/Y.png")},
-		{'X', Texture("font/Z.png")},
+		{'Z', Texture("font/Z.png")},
 		{'a', Texture("font/a.png")},
 		{'b', Texture("font/b.png")},
 		{'c', Texture("font/c.png")},

@@ -29,28 +29,32 @@ void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount){
 }
 
 
-Player* EntityManager::createPlayer(uint8_t v, uint8_t s, uint8_t r, uint8_t a){
-		player = Player(v,s,r,a);
-
+Player* EntityManager::createPlayer(uint8_t v, uint8_t s, uint8_t r, uint8_t a, fvec2 p){
+		player = Player(v,s,r,a,p);
 		return &player;
 }
 
 
 double t = 0;
 void EntityManager::moveEntities(){
-		if (t >= 1)
-				t = 1;
+	SDL_Log("Before move: x=%f y=%f", player.getPos().x, player.getPos().y);
+	
+	
+	if (t >= 1.0)
+		t = 1.0;
 
-		for (int i = 0; i < entityList.size(); i++){
-				entityList.at(i).lerpPos(t);
-		}
-player.lerpPos(t);
+	for (int i = 0; i < entityList.size(); i++){
+		entityList.at(i).lerpPos(t);
+	}
+	player.lerpPos(t);
+	 SDL_Log("After move: x=%f y=%f", player.getPos().x, player.getPos().y);
+	
+	if (t >= 1.0){
+		t=0.0;
+		rotateTurn();
 		
-		if (t == 1){
-				rotateTurn();
-				t = 0;
-		}else
-				t += deltaTime * 5;
+	}else
+		t += deltaTime * 5;
 }
 
 Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){

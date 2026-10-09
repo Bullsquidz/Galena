@@ -30,7 +30,7 @@ class CharacterCreation{
 				std::string chosenClass = "Warrior";
 				std::unordered_map<std::string, int> chosenAttrs;
 
-				std::string stage="Creation";
+				std::string stage="Name";
 
 				void start(SDL_Window* win);
 				void handleEvent(const SDL_Event& e);

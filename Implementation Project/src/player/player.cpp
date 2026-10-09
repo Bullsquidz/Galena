@@ -23,37 +23,49 @@ void Player::input(){
 		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
 }
 
+void Player::updateStats(){//updates the stats of the player
+	std::unordered_map<std::string, int> a=getAttributes();
+	//{{"vitality", 10}, {"strength", 8}, {"resistance", 7}, {"agility", 3}};
+	vitality=a.at("vitality");
+	strength=a.at("strength");
+	resistance=a.at("resistance");
+	agility=a.at("agility");
+
+}
+
 
 //Assigns the player their name, class, and attributes
 void Player::setCharacter(const std::string& name,std::string c, std::unordered_map<std::string, int> a){
 		this->name  = name;
 		playerClass = c;
 		attributes  = a;
+		updateStats();
+
 }
 
 bool Player::addPos(float xa, float xb, float ya, float yb, double t){
-		pos.x = std::lerp(xa, xb, t);
-		pos.y = std::lerp(ya, yb, t);
-		
-		if (pos.x == xb && pos.y == yb){
-				tPos.x = pos.x;
-				tPos.y = pos.y;
-				return true;
-		} else {
-				//SDL_Log("%f, %f", pos.x, pos.y);
-				return false;
-		}
+	pos.x = std::lerp(xa, xb, t);
+	pos.y = std::lerp(ya, yb, t);
+	
+	if (pos.x == xb && pos.y == yb){
+		tPos.x = pos.x;
+		tPos.y = pos.y;
+		return true;
+	} else {
+		//SDL_Log("%f, %f", pos.x, pos.y);
+		return false;
+	}
 }
 
 void Player::setTPos(int x, int y){
-		tPos.x = x;
-		tPos.y = y;
-		pos.x = tPos.x;
-		pos.y = tPos.y;
+	tPos.x = x;
+    tPos.y = y;
+
+    Entity::setPos(fvec2(static_cast<float>(x),static_cast<float>(y)));
 }
 
 fvec2 Player::getPos(){
-		return pos;
+	return Entity::getPos();
 }
 ivec2 Player::getTPos(){ return tPos; }
 
