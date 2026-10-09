@@ -13,11 +13,6 @@ bool Map::checkTileBounds(fvec2 pos, ivec2& dir){
 		return false;
 }
 
-void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
-		itemList.push_back({id,p,amount});
-}
-
-
 //Squirrel Noise! it can be use produce the same random number for that position!
 //Kinda sick actually, far more simpler than using a completely new 2D uint4 array 
 //	for just the variation that each tile can appear as.
@@ -68,7 +63,7 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 						Tile* tile = &tileDict[valueMap[y][x]];
 					
 						if (!tile->animated) 
-textureID = static_cast<uint8_t>(squirrel(x,y, 0, tile->textures.size()-1));
+								textureID = static_cast<uint8_t>(squirrel(x,y, 0, tile->textures.size()-1));
 						else
 								textureID = static_cast<uint64_t>(time / tile->frameTime) % tile->textures.size();
 
@@ -80,4 +75,3 @@ textureID = static_cast<uint8_t>(squirrel(x,y, 0, tile->textures.size()-1));
 				}
 		}
 }
-

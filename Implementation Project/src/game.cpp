@@ -31,26 +31,42 @@ bool Game::INIT(){
 		return true;
 }
 
+
+
+
+
+
 void Game::LOGIC(){
-		fpsCounter = std::to_string(static_cast<uint8_t>(std::round(timeWizard.getCurTime())));
-		clock += deltaTime;
+	fpsCounter = std::to_string(static_cast<uint8_t>(std::round(timeWizard.getCurTime())));
+	clock += deltaTime;
+
 	
-		if (entityManager.isPlayerTurn()) {
-				player->input();
 
-				if (player->getDir().x != 0 || player->getDir().y != 0) {
-						map.checkTileBounds(player->getPos(), player->getDir());
-						Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
-						if (targetEntity){
-								entityManager.combat(*player, *targetEntity);
-						}
 
-						player->setTargetPosition();
-						entityManager.rotateTurn();
-				}
-		} else {
-				entityManager.moveEntities();
-		}
+
+//Mob Logic is under here
+
+if (entityManager.isPlayerTurn()) {
+			player->input();
+
+			if (player->getDir().x != 0 || player->getDir().y != 0) {
+					map.checkTileBounds(player->getPos(), player->getDir());
+					Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
+					if (targetEntity){
+							entityManager.combat(*player, *targetEntity);
+					}
+
+					player->setTargetPosition();
+					entityManager.rotateTurn();
+			}
+	} else {
+			entityManager.moveEntities();
+	}
+
+
+
+
+
 }
 
 void Game::DRAW(){
@@ -60,7 +76,7 @@ void Game::DRAW(){
 
 
 
-		map.draw(renderer, player->getPos(), static_cast<int>(clock));
+		map.draw(renderer, player->getPos(), (clock));
 		entityManager.draw(renderer, player->getPos());	
 
 
@@ -82,9 +98,65 @@ void Game::DRAW(){
 }
 
 void Game::RUN(){
-		if (!INIT())
-				return;
+	if(!INIT())
+			return;
 
+
+	//Audio Variables and Audio handlers
+	int level = 0;//Current Starting Level
+	bool music_playing = false;//Tells uf there is music currently playing in the background or not
+
+	MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);//Creat the mixer device for audio stuff
+
+
+	if(!mixer){
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+
+	}
+
+	MIX_Audio* level0_BackgroundMusic=MIX_LoadAudio(mixer,"audio/IntroLevelBackgroundMusic.mp3",false);//Load Music File
+	if(!level0_BackgroundMusic){
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyMixer(mixer); // Fixed function name
+	}
+
+
+	MIX_Track* level0_track = MIX_CreateTrack(mixer);//A track is needed to play the music file
+	if(!level0_track) {
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyAudio(level0_BackgroundMusic);
+		MIX_DestroyMixer(mixer); 
+	
+
+	}
+
+
+	if(!MIX_SetTrackAudio(level0_track,level0_BackgroundMusic)){//Set the track to play the audio file/music file
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyTrack(level0_track);
+		MIX_DestroyAudio(level0_BackgroundMusic);
+		MIX_DestroyMixer(mixer); 
+
+	}
+
+		if(level==0 && !music_playing){
+			SDL_PropertiesID PlayingMusic=SDL_CreateProperties();//Create a SDL Property which handles music
+
+
+			SDL_SetNumberProperty(PlayingMusic,MIX_PROP_PLAY_LOOPS_NUMBER,-1);//Set the music to play on loop 
+
+			if(!MIX_PlayTrack(level0_track,PlayingMusic)){//Play the audio track attached to the music file and to the SDL Property
+				SDL_Log("Music Didn't Work Because %s",SDL_GetError());
+				MIX_DestroyTrack(level0_track);
+				MIX_DestroyAudio(level0_BackgroundMusic);
+				MIX_DestroyMixer(mixer);
+			} else{
+				music_playing=true;
+			}
+
+			SDL_DestroyProperties(PlayingMusic);}
+
+			
 		while(!quit){
 				while(SDL_PollEvent(&e)){
 						if (e.type == SDL_EVENT_QUIT) 

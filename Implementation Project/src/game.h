@@ -11,6 +11,7 @@
 #include "texture/textureTown.h"
 #include "font/font.h"
 #include "entity/entityManager.h"
+#include <SDL3_mixer/SDL_mixer.h>
 
 class Game{
 		public:

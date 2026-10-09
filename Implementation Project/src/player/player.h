@@ -51,8 +51,7 @@ class Player : public Entity{
 
 				//InventoryRelated
 				//
-				void addItemToInventory(std::vector<GroundItem>* items);
-				void drawInventory(SDL_Renderer* renderer);
+				void addItemToInventory(Item items);
 		private:
 				//Class shit
 				std::string name = "DANI";

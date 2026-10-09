@@ -24,6 +24,11 @@ bool SDLInit(){
 				return false;
 		}
 
+			if (!MIX_Init()) {
+			SDL_Log("MIX_Init failed: %s", SDL_GetError());
+			return false;
+		}
+
 		SDL_SetRenderVSync(renderer, 1); 
 		return true;
 }
