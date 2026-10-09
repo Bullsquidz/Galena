@@ -75,8 +75,8 @@ void EntityManager::combat(Entity& entity1, Entity& entity2){
 	entity2.takeDamage(entity1.getDamage());
 
 	if (entity2.getHealth() <= 0){
-			SDL_Log("%s died!", e2.c_str());
-			entity2.kill();
+		SDL_Log("%s died!", e2.c_str());
+		entity2.kill();
 	}
 	
 	SDL_Log("%s strikes %s <%d>", e1.c_str(), e2.c_str(), entity2.getHealth());
@@ -112,11 +112,11 @@ void EntityManager::findItemToAddToInventory(){
 
 		}
 		
-		player.inventory.push_back({groundItem.id, groundItem.amount});
-		SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
+			player.inventory.push_back({groundItem.id, groundItem.amount});
+			SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
 
-		itemList.erase(itemList.begin() + i);
-}
+			itemList.erase(itemList.begin() + i);
+		}
 
 			//SDL_Log("%s : <%d %d>", itemDict[items->at(i).id].name.c_str(), items->at(i).pos.x, items->at(i).pos.y);
 	}

@@ -46,6 +46,7 @@ bool Game::INIT(){
 	if(level==0){
 		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
 		player->setTPos(15*cellSize, 15*cellSize);}
+	
 
 	return true;
 }
@@ -64,14 +65,14 @@ void Game::LOGIC(){
 	//Mob Logic is under here
 	if (entityManager.isPlayerTurn()) {
 		//made for testing
-		SDL_Log("Player turn active!");
+		//SDL_Log("Player turn active!");
 
 		//Grabs the user's input
 		player->input();
 
 		if(player->getDir().x != 0 || player->getDir().y != 0) {
 			//Made for testing
-			SDL_Log("Movement key pressed! Dir: %d, %d", player->getDir().x, player->getDir().y);
+			//SDL_Log("Movement key pressed! Dir: %d, %d", player->getDir().x, player->getDir().y);
 			map.checkTileBounds(player->getPos(), player->getDir());
 			Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
 			if (targetEntity){
@@ -97,7 +98,6 @@ void Game::LOGIC(){
 
 void Game::DRAW(){
 
-
 	map.draw(renderer, player->getPos(), (clock));
 	entityManager.draw(renderer, player->getPos());	
 
@@ -105,7 +105,7 @@ void Game::DRAW(){
 	//UI
 	player->drawUI(renderer);
 	if (player->inventoryOpen())
-			player->drawInventory(renderer);
+		player->drawInventory(renderer);
 
 
 	//FPS COUNTER
@@ -127,15 +127,8 @@ void Game::RUN(){
 	bool music_playing = false;//Tells uf there is music currently playing in the background or not
 	MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);//Creat the mixer device for audio stuff
 
-
-
-
-
-
-
 	if(!mixer){
 		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
-
 	}
 
 	MIX_Audio* level0_BackgroundMusic=MIX_LoadAudio(mixer,"audio/IntroLevelBackgroundMusic.mp3",false);//Load Music File
@@ -212,6 +205,7 @@ void Game::RUN(){
 
 		if(gameState=="Creation"){
 			creation.draw(renderer,clock);
+			
 		}
 		else{
 

@@ -14,5 +14,6 @@ void printText(SDL_Renderer* renderer, std::string message, fvec2 pos, uint8_t s
 		p.x = pos.x + (size * i);
 		p.y = pos.y;
 		it->second.render(renderer, p, ivec2(size, size));
+	
 	}
 }

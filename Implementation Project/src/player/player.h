@@ -18,6 +18,7 @@ enum PLAYERACTION{
 		EXAMINE
 };
 
+//Connects the Player Class to Entity, Sharing itself with it
 class Player : public Entity{
 	public:
 

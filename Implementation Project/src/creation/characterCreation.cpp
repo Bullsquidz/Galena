@@ -101,11 +101,11 @@ void CharacterCreation::handleEvent(const SDL_Event& e){
 void CharacterCreation::draw(SDL_Renderer* renderer, double clock){
 
 	if (stage == "Name"){
-		//printText(renderer, "What is your name?", fvec2(50, 150), 16);
-		printText(renderer, "What is your name?", fvec2(180, 160), 8);
+		printText(renderer, "What is your name?", fvec2(50, 150), 16);
+		//printText(renderer, "What is your name?", fvec2(180, 160), 8);
 
-		SDL_FRect box = { 180, 190, 480, 45 };
-		//SDL_FRect box = { 50, 185, 400, 40 };
+		//SDL_FRect box = { 180, 190, 480, 45 };
+		SDL_FRect box = { 50, 185, 400, 40 };
 
 		SDL_SetRenderDrawColor(renderer, 40, 40, 50, 255);
 		SDL_RenderFillRect(renderer, &box);
@@ -114,7 +114,7 @@ void CharacterCreation::draw(SDL_Renderer* renderer, double clock){
 
 		std::string shown = name;
 		if (std::fmod(clock, 1.0) < 0.5)
-				shown += "|";
+			shown += "|";
 
 		printText(renderer, shown, fvec2(58, 195), 16);
 		printText(renderer, "Press ENTER to continue", fvec2(50, 245), 8);
@@ -129,9 +129,9 @@ void CharacterCreation::draw(SDL_Renderer* renderer, double clock){
 			SDL_FRect r = { o.pos.x, o.pos.y, o.size.x, o.size.y };
 
 			if (i == hovered)
-					SDL_SetRenderDrawColor(renderer, 70, 70, 95, 255);
+				SDL_SetRenderDrawColor(renderer, 70, 70, 95, 255);
 			else
-					SDL_SetRenderDrawColor(renderer, 40, 40, 50, 255);
+				SDL_SetRenderDrawColor(renderer, 40, 40, 50, 255);
 
 			SDL_RenderFillRect(renderer, &r);
 
