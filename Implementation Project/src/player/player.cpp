@@ -5,6 +5,7 @@
 Player::Player(){
 		pos.x = 0;
 		pos.y = 0;
+
 }
 
 void Player::input(){
@@ -12,10 +13,10 @@ void Player::input(){
 		dir = ivec2(0,0);
 
 		if (!inInventory){
-				if (key[SDL_SCANCODE_D]) dir.x += 1;
-				if (key[SDL_SCANCODE_A]) dir.x -= 1;
-				if (key[SDL_SCANCODE_W]) dir.y -= 1;
-				if (key[SDL_SCANCODE_S]) dir.y += 1;
+				if (key[SDL_SCANCODE_D]) dir.x += 1;//Moves the character down
+				if (key[SDL_SCANCODE_A]) dir.x -= 1;//Moves the character Left
+				if (key[SDL_SCANCODE_W]) dir.y -= 1;//Moves the character Up
+				if (key[SDL_SCANCODE_S]) dir.y += 1;//Moves the character down
 		}
 
 		if (!inInventory && key[SDL_SCANCODE_TAB]) inInventory = true;
@@ -23,8 +24,9 @@ void Player::input(){
 }
 
 
-void Player::setCharacter(const std::string& name, Class c, Attributes a){
-		playerName  = name;
+//Assigns the player their name, class, and attributes
+void Player::setCharacter(const std::string& name,std::string c, std::unordered_map<std::string, int> a){
+		this->name  = name;
 		playerClass = c;
 		attributes  = a;
 }
@@ -43,8 +45,22 @@ bool Player::addPos(float xa, float xb, float ya, float yb, double t){
 		}
 }
 
+void Player::setTPos(int x, int y){
+		tPos.x = x;
+		tPos.y = y;
+		pos.x = tPos.x;
+		pos.y = tPos.y;
+}
 
-void Player::drawInventory(SDL_Renderer* renderer){
+fvec2 Player::getPos(){
+		return pos;
+}
+ivec2 Player::getTPos(){ return tPos; }
+
+
+
+
+void Player::drawInventory(SDL_Renderer* renderer){//Inventory Creation
 
 		float borderSize = 4;
 		float textSize = 16;

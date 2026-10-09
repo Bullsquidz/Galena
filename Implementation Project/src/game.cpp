@@ -6,6 +6,14 @@ Game::Game(SDL_Window* w, SDL_Renderer* r){
 		SDL_zero(e);
 }
 
+
+
+enum class GameState{
+		CREATION,
+		PLAYING
+};
+
+
 void Game::CLOSE(){
 		destroyTextures();
 		player = nullptr;
@@ -45,7 +53,6 @@ void Game::LOGIC(){
 
 
 //Mob Logic is under here
-
 if (entityManager.isPlayerTurn()) {
 			player->input();
 
@@ -98,12 +105,17 @@ void Game::DRAW(){
 }
 
 void Game::RUN(){
-	if(!INIT())
+	if(!INIT())//runs init so it should read adjust the location data of the player
 			return;
 
 
+		
+	if(level=0){
+		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
+	}
+
 	//Audio Variables and Audio handlers
-	int level = 0;//Current Starting Level
+	
 	bool music_playing = false;//Tells uf there is music currently playing in the background or not
 
 	MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);//Creat the mixer device for audio stuff
@@ -139,34 +151,38 @@ void Game::RUN(){
 
 	}
 
-		if(level==0 && !music_playing){
-			SDL_PropertiesID PlayingMusic=SDL_CreateProperties();//Create a SDL Property which handles music
+	if(level==0 && !music_playing){
+		SDL_PropertiesID PlayingMusic=SDL_CreateProperties();//Create a SDL Property which handles music
 
 
-			SDL_SetNumberProperty(PlayingMusic,MIX_PROP_PLAY_LOOPS_NUMBER,-1);//Set the music to play on loop 
+		SDL_SetNumberProperty(PlayingMusic,MIX_PROP_PLAY_LOOPS_NUMBER,-1);//Set the music to play on loop 
 
-			if(!MIX_PlayTrack(level0_track,PlayingMusic)){//Play the audio track attached to the music file and to the SDL Property
-				SDL_Log("Music Didn't Work Because %s",SDL_GetError());
-				MIX_DestroyTrack(level0_track);
-				MIX_DestroyAudio(level0_BackgroundMusic);
-				MIX_DestroyMixer(mixer);
-			} else{
-				music_playing=true;
-			}
-
-			SDL_DestroyProperties(PlayingMusic);}
-
-			
-		while(!quit){
-				while(SDL_PollEvent(&e)){
-						if (e.type == SDL_EVENT_QUIT) 
-								quit = true;
-				}
-
-				LOGIC();
-				DRAW();
+		if(!MIX_PlayTrack(level0_track,PlayingMusic)){//Play the audio track attached to the music file and to the SDL Property
+			SDL_Log("Music Didn't Work Because %s",SDL_GetError());
+			MIX_DestroyTrack(level0_track);
+			MIX_DestroyAudio(level0_BackgroundMusic);
+			MIX_DestroyMixer(mixer);
+		} else{
+			music_playing=true;
 		}
-		CLOSE();
+
+		SDL_DestroyProperties(PlayingMusic);}
+
+	
+
+
+
+	//Looping logic for player/enemy logical and Scene Scoping
+	while(!quit){
+		while(SDL_PollEvent(&e)){
+			if (e.type == SDL_EVENT_QUIT) 
+				quit = true;
+		}
+
+			LOGIC();
+			DRAW();
+	}
+	CLOSE();
 }
 
 

@@ -10,6 +10,7 @@
 #include "font/font.h"
 #include "essentials/timeWizard.h"
 #include "entity/entity.h"
+#include <unordered_map>
 
 
 enum PLAYERACTION{
@@ -17,14 +18,16 @@ enum PLAYERACTION{
 		EXAMINE
 };
 
-enum Class{
-		Warrior,
-		Thief,
-		Mage,
-};
-
 class Player : public Entity{
 		public:
+
+
+
+			bool addPos(float xa, float xb, float ya, float yb, double t);
+			void setTPos(int x, int y);
+			fvec2 getPos();
+			ivec2 getTPos();
+
 				Player(uint8_t v, uint8_t s, uint8_t r, uint8_t a){ 
 						vitality=(v);
 						maxHealth = 5 * vitality;
@@ -43,8 +46,7 @@ class Player : public Entity{
 				void drawUI(SDL_Renderer* renderer);
 				bool inventoryOpen() { return inInventory; }
 				
-				//Movement Related 
-				std::string getName() const override { return name; }
+			
 
 				//Combat Related
 				uint8_t getDamage() { return strength; }
@@ -52,25 +54,38 @@ class Player : public Entity{
 
 				//Character related
 				//
-				void setCharacter(const std::string& name, Class c, Attributes a);
-				const std::string& getName() const { return playerName; }
-				Class              getPlayerClass() const { return playerClass; }
-				Attributes         getAttributes()  const { return attributes; }
+				void setCharacter(const std::string& name, std::string c, std::unordered_map<std::string, int> a);
+				const std::string getName(){ return name; }
+				const std::string getPlayerClass(){ return playerClass; }
+				const std::unordered_map<std::string, int> getAttributes(){ return attributes; }
 
 
 				//InventoryRelated
 				//
 				void addItemToInventory(Item items);
 		private:
+
+				
+
+				//Positions
+				fvec2 pos;
+				ivec2 tPos;
+
+
 				//Class shit
+
 				std::string name = "DANI";
-				Class       playerClass = Warrior;
-				Attributes  attributes;
+				std::string playerClass = "Warrior";
+				std::unordered_map<std::string, int> attributes;
 				bool inInventory = false;
 				uint8_t vitality = 0;
 				uint8_t strength = 0;
 				uint8_t resistance = 0;
 				uint8_t agility = 0;
 };
+
+
+extern Player player;
+extern int level;
 
 #endif
