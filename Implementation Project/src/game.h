@@ -5,12 +5,21 @@
 #include <string>
 #include "essentials/HELL.h"
 #include "essentials/timeWizard.h"
+
+#include "creation/characterCreation.h"
 #include "player/player.h"
+
 #include "entity/entity.h"
 #include "map/map.h"
 #include "texture/textureTown.h"
 #include "font/font.h"
 #include "entity/entityManager.h"
+
+
+enum GameState{
+		CREATION,
+		GAME
+};
 
 class Game{
 		public:
@@ -24,6 +33,7 @@ class Game{
 		private:
 				SDL_Window *window = nullptr;
 				SDL_Renderer *renderer = nullptr;
+				GameState gameState = GameState::CREATION;
 
 
 				Map map;

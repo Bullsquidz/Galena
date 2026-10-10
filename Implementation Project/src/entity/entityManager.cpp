@@ -10,7 +10,6 @@ void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
 
 		for (int i = 0; i < entityList.size(); i++){
 				Entity* entity = &entityList.at(i);
-				//EntityENTRY* entityPROP = &entityDict[entity->id];
 				entity->getEntry()->texture.render(renderer,
 								fvec2(entity->getPos().x * cellSize - playerPos.x + HALFSW - halfCS, 
 										entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));	
@@ -29,8 +28,8 @@ void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount){
 }
 
 
-Player* EntityManager::createPlayer(uint8_t v, uint8_t s, uint8_t r, uint8_t a){
-		player = Player(v,s,r,a);
+Player* EntityManager::createPlayer(PlayerCreation p){
+		player = Player(p.name, p.profession, p.attributes);
 
 		return &player;
 }

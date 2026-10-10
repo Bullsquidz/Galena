@@ -15,7 +15,8 @@ bool Game::INIT(){
 		if (!initTextures(renderer))
 				return false;
 
-		player = entityManager.createPlayer(20, 3, 1, 1);
+		Creation characterCreation;
+		player = entityManager.createPlayer(characterCreation.BEGIN(window,renderer,clock));
 		//In the future, this can be done through a script or something where it comes from some file.
 		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
 

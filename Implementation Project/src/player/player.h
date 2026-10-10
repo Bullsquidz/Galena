@@ -4,6 +4,7 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <istream>
 #include <vector>
 #include "item/item.h"
 #include "font/font.h"
@@ -16,21 +17,37 @@ enum PLAYERACTION{
 		EXAMINE
 };
 
-enum Class{
+enum Profession{
 		Warrior,
 		Thief,
 		Mage,
 };
 
+inline const std::string professionToString(Profession p){
+		switch (p){
+				case Warrior: return "Warrior";
+				case Thief: return "Thief";
+				case Mage: return "Mage";
+				default: 	return "Unknown";
+		}
+}
+
+struct Attributes{
+		uint8_t vitality = 0;
+		uint8_t strength = 0;
+		uint8_t resistance = 0;
+		uint8_t agility = 0;
+};
+
 class Player : public Entity{
 		public:
-				Player(uint8_t v, uint8_t s, uint8_t r, uint8_t a){ 
-						vitality=(v);
-						maxHealth = 5 * vitality;
+				Player(std::string n, Profession p, Attributes a){ 
+						name = n;
+						profession = p;
+						attributes = a;
+
+						maxHealth = 5 * attributes.vitality;
 						health = maxHealth;
-						strength=(s); 
-						resistance=(r); 
-						agility=(a);
 				};
 				Player();
 				void input();
@@ -46,17 +63,17 @@ class Player : public Entity{
 				std::string getName() const override { return name; }
 
 				//Combat Related
-				uint8_t getDamage() { return strength; }
+				uint8_t getDamage() { return attributes.strength; }
 				std::vector<Item> inventory;
 
 		private:
 				//Class shit
 				std::string name = "DANI";
+				Profession profession;
+				Attributes attributes;
+
+
 				bool inInventory = false;
-				uint8_t vitality = 0;
-				uint8_t strength = 0;
-				uint8_t resistance = 0;
-				uint8_t agility = 0;
 };
 
 #endif

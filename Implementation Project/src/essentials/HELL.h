@@ -8,8 +8,8 @@
 //
 //Perhaps we can split it between HELL and HELL_TYPES if its necessary.
 
-const int SCREENWIDTH = 1000;
-const int SCREENHEIGHT = 1000;
+const int SCREENWIDTH = 750;
+const int SCREENHEIGHT = 750;
 const int HALFSW = SCREENWIDTH / 2;
 const int HALFSH = SCREENHEIGHT / 2;
 
