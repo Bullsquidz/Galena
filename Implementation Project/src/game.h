@@ -33,12 +33,14 @@ class Game{
 		private:
 				SDL_Window *window = nullptr;
 				SDL_Renderer *renderer = nullptr;
-				GameState gameState = GameState::CREATION;
+				GameState gameState = CREATION;
 
 
 				Map map;
 				Player* player;
 				EntityManager entityManager;
+				
+				Creation characterCreation;
 				
 				TimeWizard timeWizard;
 				std::string fpsCounter;

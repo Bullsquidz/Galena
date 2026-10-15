@@ -6,7 +6,7 @@ Player::Player(){
 		pos.y = 0;
 }
 
-void Player::input(){
+void Player::input(SDL_Event e){
 		const bool *key = SDL_GetKeyboardState(NULL);
 		dir = ivec2(0,0);
 
@@ -17,20 +17,38 @@ void Player::input(){
 				if (key[SDL_SCANCODE_S]) dir.y += 1;
 		}
 
-		if (!inInventory && key[SDL_SCANCODE_TAB]) inInventory = true;
-		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
+		if (e.type == SDL_EVENT_KEY_DOWN){
+				if (e.key.key == SDLK_TAB)
+						inInventory = !inInventory;
+
+				if (inInventory){
+						
+						if (e.key.key == SDLK_W){
+								if (invIndex == 0)
+										invIndex = inventory.size()-1;
+								else 
+										invIndex--;
+						}else if (e.key.key == SDLK_S){
+								if (invIndex == inventory.size()-1)
+										invIndex = 0;
+								else 
+										invIndex++;
+						}
+				}
+
+		}
+
 }
 
 void Player::drawInventory(SDL_Renderer* renderer){
 
+		float selectionOffset = 8;
 		float borderSize = 4;
 		float textSize = 16;
 		float iconSize = 32;
 
 		fvec2 windowSize(400,iconSize * 10);
-		fvec2 windowPos(SCREENWIDTH/2 - windowSize.x/2, SCREENHEIGHT - 200 - windowSize.y);
-
-
+		fvec2 windowPos(SCREENWIDTH / 2 - windowSize.x / 2, SCREENHEIGHT - 200 - windowSize.y);
 
 		SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
 		SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
@@ -43,20 +61,35 @@ void Player::drawInventory(SDL_Renderer* renderer){
 				Item item = inventory.at(i);
 				
 				itemDict[item.id].texture.render(renderer, 
-								fvec2(windowPos.x + borderSize, 
+								fvec2(windowPos.x + borderSize + selectionOffset, 
 										windowPos.y + borderSize  + (i * iconSize)),
 								ivec2(iconSize, iconSize));
 				
 				std::string message = itemDict[item.id].name;
+
+
 				if (item.amount > 1)
 						message = itemDict[item.id].name + " x"+ std::to_string(item.amount);
 				
 
 
 				printText(renderer, message, 
-								fvec2(windowPos.x + borderSize + textSize + iconSize, 
+								fvec2(windowPos.x + borderSize + textSize + iconSize + selectionOffset, 
 										windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
 								textSize);
+
+
+				/*if (invIndex == i)
+						printText(renderer, "*", fvec2(windowPos.x + borderSize,
+																						windowPos.y + borderSize + (i * iconSize)), 
+																						textSize);*/
+
+				if (invIndex == i){
+						SDL_FRect iBorder = {windowPos.x + 2, windowPos.y + (i*iconSize) + 2, windowSize.x - 4, iconSize+2};
+						SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+						SDL_RenderRect(renderer, &iBorder);
+				}
+
 		}
 
 }

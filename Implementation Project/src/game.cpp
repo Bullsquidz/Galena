@@ -15,11 +15,6 @@ bool Game::INIT(){
 		if (!initTextures(renderer))
 				return false;
 
-		Creation characterCreation;
-		player = entityManager.createPlayer(characterCreation.BEGIN(window,renderer,clock));
-		//In the future, this can be done through a script or something where it comes from some file.
-		player->setPos(fvec2(15*cellSize, 15*cellSize));//TPos(15 * cellSize, 15 * cellSize);
-
 		entityManager.placeItem(RED_POTION, fvec2(12,12));
 		entityManager.placeItem(RED_POTION, fvec2(12,13));
 		entityManager.placeItem(GREEN_POTION, fvec2(11,27));
@@ -33,11 +28,11 @@ bool Game::INIT(){
 }
 
 void Game::LOGIC(){
-		fpsCounter = std::to_string(static_cast<uint8_t>(std::round(timeWizard.getCurTime())));
-		clock += deltaTime;
-	
+		if (gameState == CREATION)
+				return;
+
 		if (entityManager.isPlayerTurn()) {
-				player->input();
+				//player->input();
 
 				if (player->getDir().x != 0 || player->getDir().y != 0) {
 						map.checkTileBounds(player->getPos(), player->getDir());
@@ -52,6 +47,7 @@ void Game::LOGIC(){
 		} else {
 				entityManager.moveEntities();
 		}
+
 }
 
 void Game::DRAW(){
@@ -59,7 +55,13 @@ void Game::DRAW(){
 		SDL_RenderClear(renderer);
 		//Blacks out screen from previous frame.
 
-
+		if (gameState == CREATION){
+				characterCreation.DRAW(renderer,clock);
+				printText(renderer, fpsCounter, fvec2(0,0), 8);
+				SDL_RenderPresent(renderer);
+				timeWizard.frameCap();
+				return;
+		}
 
 		map.draw(renderer, player->getPos(), static_cast<int>(clock));
 		entityManager.draw(renderer, player->getPos());	
@@ -79,7 +81,7 @@ void Game::DRAW(){
 
 		//Show to screen.
 		SDL_RenderPresent(renderer);
-		//timeWizard.frameCap();
+		timeWizard.frameCap();
 }
 
 void Game::RUN(){
@@ -87,9 +89,26 @@ void Game::RUN(){
 				return;
 
 		while(!quit){
+				fpsCounter = std::to_string(
+								static_cast<uint8_t>(
+										std::round(timeWizard.getCurTime())));
+		clock += deltaTime;
+
 				while(SDL_PollEvent(&e)){
 						if (e.type == SDL_EVENT_QUIT) 
 								quit = true;
+
+						if (gameState == CREATION){
+								if (characterCreation.LOGIC(window,e)){
+										player = entityManager.createPlayer(
+																characterCreation.GETPLAYER());
+										player->setPos(fvec2(15*cellSize, 15*cellSize));
+										gameState = GAME;
+								}
+								break;
+						}
+
+						player->input(e);
 				}
 
 				LOGIC();

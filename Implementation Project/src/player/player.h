@@ -50,7 +50,7 @@ class Player : public Entity{
 						health = maxHealth;
 				};
 				Player();
-				void input();
+				void input(SDL_Event e);
 
 
 
@@ -72,8 +72,12 @@ class Player : public Entity{
 				Profession profession;
 				Attributes attributes;
 
-
+				//Inventory shit
 				bool inInventory = false;
+				uint8_t invIndex = 0;
+
+				bool selectedItem = false;
+				uint8_t selIndex = 0;
 };
 
 #endif

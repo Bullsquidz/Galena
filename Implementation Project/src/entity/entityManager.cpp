@@ -29,6 +29,7 @@ void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount){
 
 
 Player* EntityManager::createPlayer(PlayerCreation p){
+		
 		player = Player(p.name, p.profession, p.attributes);
 
 		return &player;
