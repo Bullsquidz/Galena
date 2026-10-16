@@ -106,6 +106,8 @@ void Game::DRAW(){
 	player->drawUI(renderer);
 	if (player->inventoryOpen())
 		player->drawInventory(renderer);
+	if (player->attackMenuOpen())
+		player->drawAttackTable(renderer);
 
 
 	//FPS COUNTER
@@ -193,9 +195,10 @@ void Game::RUN(){
 			
 	
 
-		player->setCharacter(creation.getName(),creation.getChosenClass(),creation.getChosenAttributes());
-		
-		gameState="Playing";}//Makes it so we can switch screens from characterCreation to map visuals
+			player->setCharacter(creation.getName(),creation.getChosenClass(),creation.getChosenAttributes());
+			
+			gameState="Playing";
+		}//Makes it so we can switch screens from characterCreation to map visuals
 	
 		
 

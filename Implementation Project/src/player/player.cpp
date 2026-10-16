@@ -13,24 +13,42 @@ void Player::input(){
 		const bool *key = SDL_GetKeyboardState(NULL);
 		dir = ivec2(0,0);
 
-		if (!inInventory){
+		if (!inInventory && !attackMenu){
 			if (key[SDL_SCANCODE_D]) dir.x += 1;//Moves the character down
 			if (key[SDL_SCANCODE_A]) dir.x -= 1;//Moves the character Left
 			if (key[SDL_SCANCODE_W]) dir.y -= 1;//Moves the character Up
 			if (key[SDL_SCANCODE_S]) dir.y += 1;//Moves the character down
 		}
 
-		if (!inInventory && key[SDL_SCANCODE_TAB]) inInventory = true;
+		if (!inInventory && key[SDL_SCANCODE_TAB] && !attackMenu) inInventory = true;
 		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
+
+		if (!attackMenu && key[SDL_SCANCODE_E] && !inInventory) attackMenu=true;
+		if (attackMenu && key[SDL_SCANCODE_ESCAPE]) attackMenu=false;
+
+
 }
 
 void Player::updateStats(){//updates the stats of the player
 	std::unordered_map<std::string, int> a=getAttributes();
 	//{{"vitality", 10}, {"strength", 8}, {"resistance", 7}, {"agility", 3}};
 	vitality=a.at("vitality");
+	maxHealth=vitality*3;
+
 	strength=a.at("strength");
 	resistance=a.at("resistance");
 	agility=a.at("agility");
+
+	SDL_Log("Player Stats");
+	SDL_Log("______________");
+	SDL_Log("Max Health: %d",maxHealth);
+	SDL_Log("Vitality: %d",vitality);
+	SDL_Log("Strength: %d",strength);
+	SDL_Log("Resistance: %d", resistance);
+	SDL_Log("Agility: %d",agility);
+
+	
+	attackOptions["testing"]="Testing AttackOptions";
 
 }
 
@@ -112,6 +130,30 @@ void Player::drawInventory(SDL_Renderer* renderer){//Inventory Creation
 			fvec2(windowPos.x + borderSize + textSize + iconSize, windowPos.y + borderSize + (i * iconSize) + iconSize/4), textSize);
 	}
 
+}
+
+void Player::drawAttackTable(SDL_Renderer* renderer){
+	float borderSize = 4;
+	float textSize = 16;
+	float iconSize = 32;
+
+	fvec2 windowSize(400,iconSize * 10);
+	fvec2 windowPos(SCREENWIDTH/2 - windowSize.x/2, SCREENHEIGHT - 200 - windowSize.y);
+
+
+
+	SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
+	SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
+	SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+	SDL_RenderFillRect(renderer, &outline);
+	SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
+	SDL_RenderFillRect(renderer, &backRect);
+
+	//Populates table with variables from attackOptions stored in playerAttacks
+	for(const auto& [key, value] : attackOptions){
+		printText(renderer, key, fvec2(windowPos.x + borderSize + textSize + iconSize, windowPos.y + borderSize + (iconSize * 0.5) + iconSize/4), textSize);
+	}
+	
 }
 
 //Draws the visuals that will appear on the front of the users screen as an overlay like healthbar

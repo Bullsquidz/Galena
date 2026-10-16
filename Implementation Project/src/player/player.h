@@ -46,8 +46,10 @@ class Player : public Entity{
 
 		//InventoryRelated
 		void drawInventory(SDL_Renderer* renderer);
+		void drawAttackTable(SDL_Renderer* renderer);
 		void drawUI(SDL_Renderer* renderer);
 		bool inventoryOpen() { return inInventory; }
+		bool attackMenuOpen(){ return attackMenu; }
 		
 	
 
@@ -84,6 +86,8 @@ class Player : public Entity{
 		std::string playerClass = "Warrior";
 		std::unordered_map<std::string, int> attributes;
 		bool inInventory = false;
+		bool attackMenu = false;
+		std::unordered_map<std::string, std::string> attackOptions;
 		uint8_t vitality = 0;
 		uint8_t strength = 0;
 		uint8_t resistance = 0;
