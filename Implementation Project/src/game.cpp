@@ -81,7 +81,7 @@ void Game::DRAW(){
 
 		//Show to screen.
 		SDL_RenderPresent(renderer);
-		timeWizard.frameCap();
+		//timeWizard.frameCap();
 }
 
 void Game::RUN(){

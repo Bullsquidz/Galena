@@ -18,7 +18,7 @@ bool SDLInit(){
 				return false;
 		}
 
-		//SDL_SetRenderVSync(renderer, 1); 
+		SDL_SetRenderVSync(renderer, 1); 
 		return true;
 }
 
