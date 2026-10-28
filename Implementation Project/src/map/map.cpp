@@ -75,4 +75,3 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 				}
 		}
 }
-
