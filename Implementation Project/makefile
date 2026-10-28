@@ -18,9 +18,7 @@ endif
 
 all:
 	$(CPL) $(SRC) $(INC) $(LIB) -o $(TGT)
-
-run:
-	./a
+	./$(TGT)
 
 clean:
 	rm -f *.o

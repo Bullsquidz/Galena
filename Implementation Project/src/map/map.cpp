@@ -1,82 +1,39 @@
 #include "map.h"
-#include <utility>
 
 Map::Map(){
 }
 
-ivec2 Map::checkMovementBounds(ivec2 pos, ivec2 dir){
+bool Map::checkTileBounds(fvec2 pos, ivec2& dir){
 		ivec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
-		if (!tileDict[valueMap[targetPos.y][targetPos.x]].passable)
-				return ivec2(0,0);
+		if (!tileDict[valueMap[targetPos.y][targetPos.x]].passable){
+				dir = ivec2(0,0);
+				return true;
+		}
 		
-		for (int i = 0; i < entityList.size(); i++){
-				if (entityList.at(i).pos == targetPos){
-
-						//DAMAGE THE DUDE
-						//
-						if (entityList.at(i).health <= 1)
-								entityList.erase(entityList.begin() + i);
-						else
-								entityList.at(i).health -= 1;
-
-
-						return ivec2(0,0);
-				}
-		}
-		for (const NPC& npc : npcList){
-				if (npc.getPosition() == targetPos)
-						return ivec2(0,0);
-		}
-
-		return dir;
-}
-
-void Map::placeItem(uint8_t id, ivec2 p, uint8_t amount){
-		itemList.push_back({id,p,amount});
-}
-
-void Map::placeEntity(uint8_t id, ivec2 p){
-		entityList.push_back({id, entityDict.at(id).maxHealth, p});
-}
-
-void Map::placeNPC(NPC npc){
-		npcList.push_back(std::move(npc));
-}
-
-NPC* Map::getNearbyNPC(ivec2 playerTile){
-		for (NPC& npc : npcList){
-				if (npc.isAdjacentTo(playerTile))
-						return &npc;
-		}
-		return nullptr;
-}
-
-MapSaveData Map::getSaveData() const{
-		return {itemList};
-}
-
-void Map::loadSaveData(const MapSaveData& data){
-		itemList.clear();
-		for (const GroundItem& item : data.groundItems){
-				if (item.id < itemDict.size() && item.amount > 0 &&
-						item.pos.x >= 0 && item.pos.x < mapSize &&
-						item.pos.y >= 0 && item.pos.y < mapSize)
-						itemList.push_back(item);
-		}
+		return false;
 }
 
 //Squirrel Noise! it can be use produce the same random number for that position!
-//Kinda sick actually, obviously napped but it was by far more simpler than using
-//a completely new 2D uint4 array for just the variation that each tile can appear as.
+//Kinda sick actually, far more simpler than using a completely new 2D uint4 array 
+//	for just the variation that each tile can appear as.
+//SNIPPET: http://eiserloh.net/noise/SquirrelNoise5.hpp
+//Updated to follow SquirrelNoise5.
 uint32_t squirrel(int x, int y, int min, int max){
-		uint32_t v = static_cast<uint32_t>(x) * 0x1f1f1f1f ^ static_cast<uint32_t>(y) * 0x5d5d5d5d ^ 0;
-		v *= 0xb5297a4d;
-    v ^= (v >> 8);
-    v += 0x68e31da4;
-    v ^= (v << 8);
-    v *= 0x1b56c4f9;
-    v ^= (v >> 13);
-		uint32_t range = (static_cast<uint32_t>(max)- static_cast<uint32_t>(min))+1;
+
+		uint32_t v = static_cast<uint32_t>(x);
+		v *= 0xd2a80a3f;
+		v += static_cast<uint32_t>(y);
+		v ^= (v >> 9);
+		v += 0xa884f197;
+		v ^= (v >> 11);
+		v *= 0x6C736F4B;
+		v ^= (v >> 13);
+		v += 0xB79F3ABB;
+		v ^= (v >> 15);
+		v *= 0x1b56c4f5;
+		v ^= (v >> 17);
+
+		uint32_t range = (static_cast<uint32_t>(max) - static_cast<uint32_t>(min)) + 1;
 		return min + static_cast<int>(v % range);
 }
 
@@ -117,40 +74,4 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 														y * cellSize - pos.y + HALFSH - halfCS));
 				}
 		}
-
-		//DRAW OBJS
-		for (int i = 0; i < itemList.size(); i++){
-				Item* item = &itemDict[itemList.at(i).id];
-				item->texture.render(renderer,
-								fvec2(itemList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
-										itemList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
-		}
-		
-		//DRAW ENTITIES
-		for (int i = 0; i < entityList.size(); i++){
-				EntityPROP* entity = &entityDict[entityList.at(i).id];
-				entity->texture.render(renderer,
-								fvec2(entityList.at(i).pos.x * cellSize - pos.x + HALFSW - halfCS, 
-										entityList.at(i).pos.y * cellSize - pos.y + HALFSH - halfCS));	
-
-		}
-		for (const NPC& npc : npcList){
-				uint8_t entityId = npc.getEntityId();
-				if (entityId >= entityDict.size())
-						continue;
-				ivec2 npcPos = npc.getPosition();
-				entityDict[entityId].texture.render(renderer,
-						fvec2(npcPos.x * cellSize - pos.x + HALFSW - halfCS,
-								npcPos.y * cellSize - pos.y + HALFSH - halfCS));
-		}
-
-		
-		//DRAW PLAYER
-		tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
-
-
-
-
-
 }
-

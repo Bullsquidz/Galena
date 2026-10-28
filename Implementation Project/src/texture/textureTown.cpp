@@ -19,7 +19,7 @@ bool initTextures(SDL_Renderer* renderer){
 		}
 
 		for (int i = 0; i < itemDict.size(); i++){
-				Item* item = &itemDict.at(i);
+				ItemENTRY* item = &itemDict.at(i);
 				if (!textureInitialize(item->name, &item->texture, renderer)) 
 						return false;
 		}
@@ -31,7 +31,7 @@ bool initTextures(SDL_Renderer* renderer){
 		}
 
 		for (int i = 0; i < entityDict.size(); i++){
-				EntityPROP* entity = &entityDict.at(i);
+				EntityENTRY* entity = &entityDict.at(i);
 				if (!textureInitialize(entity->name, &entity->texture, renderer)) 
 						return false;
 		}
