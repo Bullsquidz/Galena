@@ -6,7 +6,17 @@
 #include "texture/texture.h"
 
 #define CONSUMABLE 0
-#define WEAPON 1
+#define EQUIPMENT 1
+
+#define LEFT_HAND		0
+#define RIGHT_HAND	1
+#define HEAD				2
+#define NECK 				3
+#define TORSO 			4
+#define LEGS 				5
+#define FEET  			6
+#define RING_1 			7
+#define RING_2 			8
 
 #define SINGLE 	0
 #define STACK 	1
@@ -22,6 +32,8 @@ struct ItemENTRY{
 		uint8_t itemType;
 		Texture texture;
 		bool stack;
+		int8_t equipmentType = -1;
+		int8_t healthDelta = 0;
 };
 
 
@@ -36,9 +48,9 @@ enum ITEM{
 };
 
 inline std::vector<ItemENTRY> itemDict = {
-		{"Sword", 				WEAPON, 		Texture("sword.png"), 				SINGLE},
-		{"Red Potion", 		CONSUMABLE, Texture("potion_red.png"), 		STACK},
-		{"Green Potion", 	CONSUMABLE, Texture("potion_green.png"), 	STACK},
-		{"Blue Potion", 	CONSUMABLE, Texture("potion_blue.png"), 	STACK}
+		{"Sword", 				EQUIPMENT, 	Texture("sword.png"), 				SINGLE, LEFT_HAND,	4},
+		{"Red Potion", 		CONSUMABLE, Texture("potion_red.png"), 		STACK, -1,					15},
+		{"Green Potion", 	CONSUMABLE, Texture("potion_green.png"), 	STACK, -1,					-15},
+		{"Blue Potion", 	CONSUMABLE, Texture("potion_blue.png"), 	STACK, -1,					3}
 };
 #endif

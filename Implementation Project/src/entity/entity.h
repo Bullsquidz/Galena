@@ -57,7 +57,7 @@ class Entity{
 
 				}
 				uint8_t getHealth() { return health; }
-				uint8_t getDamage() { return damage; }
+				virtual uint8_t getDamage() { return damage; }
 				virtual std::string getName() const {return entry->name;}
 				EntityENTRY* getEntry() { return entry; }
 				void kill() { dead = true; }
@@ -72,6 +72,12 @@ class Entity{
 				fvec2 pos;
 				fvec2 curPos;
 				fvec2 nxtPos;
+
+				//Inventory shit
+				Item* equipment[9] = {
+						nullptr, nullptr, nullptr, 
+						nullptr, nullptr, nullptr, 
+						nullptr, nullptr, nullptr, };
 		private:
 				EntityENTRY* entry = nullptr;
 				uint8_t damage = 1;

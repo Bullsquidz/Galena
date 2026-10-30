@@ -20,6 +20,7 @@ bool Game::INIT(){
 		entityManager.placeItem(GREEN_POTION, fvec2(11,27));
 		entityManager.placeItem(BLUE_POTION, fvec2(29, 8));
 		entityManager.placeItem(SWORD, fvec2(15,12));
+		entityManager.placeItem(SWORD, fvec2(18,10));
 		entityManager.placeEntity(TEST_DUMMY, fvec2(30,18));
 		entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
 		entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
@@ -81,7 +82,7 @@ void Game::DRAW(){
 
 		//Show to screen.
 		SDL_RenderPresent(renderer);
-		timeWizard.frameCap();
+		//timeWizard.frameCap();
 }
 
 void Game::RUN(){

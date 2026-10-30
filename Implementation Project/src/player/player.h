@@ -47,7 +47,7 @@ class Player : public Entity{
 						attributes = a;
 
 						maxHealth = 5 * attributes.vitality;
-						health = maxHealth;
+						health = maxHealth / 2;
 				};
 				Player();
 				void input(SDL_Event e);
@@ -63,7 +63,12 @@ class Player : public Entity{
 				std::string getName() const override { return name; }
 
 				//Combat Related
-				uint8_t getDamage() { return attributes.strength; }
+				uint8_t getDamage() override {
+						uint8_t total = attributes.strength;
+						if (equipment[LEFT_HAND] != nullptr)
+								total += itemDict[equipment[LEFT_HAND]->id].healthDelta;
+						return total;
+				}
 				std::vector<Item> inventory;
 
 		private:
@@ -72,7 +77,8 @@ class Player : public Entity{
 				Profession profession;
 				Attributes attributes;
 
-				//Inventory shit
+
+				
 				bool inInventory = false;
 				uint8_t invIndex = 0;
 
