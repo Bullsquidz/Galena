@@ -1,10 +1,17 @@
 #include "map.h"
+#include <utility>
 
 Map::Map(){
 }
 
 bool Map::checkTileBounds(fvec2 pos, ivec2& dir){
 		ivec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
+		for (const NPC& npc : npcList) {
+				if (npc.getPosition() == targetPos) {
+						dir = ivec2(0, 0);
+						return true;
+				}
+		}
 		if (!tileDict[valueMap[targetPos.y][targetPos.x]].passable){
 				dir = ivec2(0,0);
 				return true;
@@ -74,4 +81,59 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 														y * cellSize - pos.y + HALFSH - halfCS));
 				}
 		}
+		drawNPCs(renderer, pos);
 }
+void Map::placeNPC(NPC npc) {
+		npcList.push_back(std::move(npc));
+}
+
+NPC* Map::getNearbyNPC(ivec2 playerTile) {
+		for (NPC& npc : npcList) {
+				if (npc.isAdjacentTo(playerTile))
+						return &npc;
+		}
+
+		return nullptr;
+}
+
+NPC* Map::getOpenNPC() {
+		for (NPC& npc : npcList) {
+				if (npc.isOpen())
+						return &npc;
+		}
+
+		return nullptr;
+}
+
+void Map::drawNPCs(
+		SDL_Renderer* renderer,
+		fvec2 playerPos
+) const {
+		for (const NPC& npc : npcList) {
+				const uint8_t entityId = npc.getEntityId();
+
+				if (entityId >= entityDict.size())
+						continue;
+
+				const ivec2 npcPos = npc.getPosition();
+
+				entityDict[entityId].texture.render(
+						renderer,
+						fvec2(
+								npcPos.x * cellSize -
+										playerPos.x + HALFSW - halfCS,
+								npcPos.y * cellSize -
+										playerPos.y + HALFSH - halfCS
+						)
+				);
+		}
+}
+
+void Map::drawNPCUI(
+		SDL_Renderer* renderer,
+		uint32_t playerGold
+) const {
+		for (const NPC& npc : npcList)
+				npc.drawUI(renderer, playerGold);
+}
+

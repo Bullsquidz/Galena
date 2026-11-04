@@ -10,6 +10,8 @@
 #include "font/font.h"
 #include "essentials/timeWizard.h"
 #include "entity/entity.h"
+#include <cstdint>
+#include <limits>
 
 
 enum PLAYERACTION{
@@ -38,6 +40,15 @@ struct Attributes{
 		uint8_t resistance = 0;
 		uint8_t agility = 0;
 };
+struct PlayerSaveData {
+		int tileX;
+		int tileY;
+		std::string playerName;
+		Profession profession;
+		Attributes attributes;
+		std::vector<Item> inventory;
+		uint32_t gold = 0;
+};
 
 class Player : public Entity{
 		public:
@@ -65,6 +76,15 @@ class Player : public Entity{
 				//Combat Related
 				uint8_t getDamage() { return attributes.strength; }
 				std::vector<Item> inventory;
+
+				PlayerSaveData getSaveData() const;
+				void loadSaveData(const PlayerSaveData& data);
+
+				void setCharacter(
+						const std::string& playerName,
+						Profession p,
+						Attributes a
+				);
 
 		private:
 				//Class shit

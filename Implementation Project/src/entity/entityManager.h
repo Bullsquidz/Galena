@@ -5,6 +5,10 @@
 #include "player/player.h"
 #include "creation/characterCreation.h"
 
+struct MapSaveData {
+		std::vector<Item> groundItems;
+};
+
 class EntityManager{
 		public:
 				void draw(SDL_Renderer* renderer, fvec2 playerPos);
@@ -24,6 +28,12 @@ class EntityManager{
 				void combat(Entity& entity1, Entity& entity2);
 				void deathCollector();
 				void findItemToAddToInventory();
+				MapSaveData getSaveData() const;
+				void loadSaveData(
+						const MapSaveData& data,
+						int mapSize
+				);
+
 		private:
 				Player player;
 				bool playerTurn = true;

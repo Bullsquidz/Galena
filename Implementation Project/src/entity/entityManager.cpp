@@ -119,3 +119,24 @@ void EntityManager::findItemToAddToInventory(){
 		//SDL_Log("PLAYER <%d %d>\n\n\n", tPos.x / cellSize, tPos.y/ cellSize);
 
 }
+MapSaveData EntityManager::getSaveData() const {
+		return {itemList};
+}
+
+void EntityManager::loadSaveData(
+		const MapSaveData& data,
+		int mapSize
+) {
+		itemList.clear();
+
+		for (const Item& item : data.groundItems) {
+				if (item.id < itemDict.size() &&
+					item.amount > 0 &&
+					item.pos.x >= 0 &&
+					item.pos.x < mapSize &&
+					item.pos.y >= 0 &&
+					item.pos.y < mapSize) {
+					itemList.push_back(item);
+				}
+		}
+}

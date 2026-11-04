@@ -30,6 +30,21 @@ bool Game::INIT(){
 void Game::LOGIC(){
 		if (gameState == CREATION)
 				return;
+		if (NPC* npc = map.getOpenNPC()) {
+				const fvec2 playerPos = player->getPos();
+
+				const ivec2 playerTile(
+						static_cast<int>(playerPos.x / cellSize),
+						static_cast<int>(playerPos.y / cellSize)
+				);
+
+				player->setDir(ivec2(0, 0));
+
+				if (npc->isAdjacentTo(playerTile))
+						return;
+
+				npc->close();
+		}
 
 		if (entityManager.isPlayerTurn()) {
 				//player->input();
@@ -107,7 +122,8 @@ void Game::RUN(){
 								}
 								break;
 						}
-
+						if (handleNPCInput(e))
+							continue;
 						player->input(e);
 				}
 
@@ -116,4 +132,80 @@ void Game::RUN(){
 		}
 		CLOSE();
 }
+bool Game::handleNPCInput(const SDL_Event& event) {
+		if (gameState != GAME || player == nullptr)
+				return false;
+
+		const fvec2 playerPos = player->getPos();
+
+		const ivec2 playerTile(
+				static_cast<int>(playerPos.x / cellSize),
+				static_cast<int>(playerPos.y / cellSize)
+		);
+
+		NPC* npc = map.getOpenNPC();
+
+		if (npc != nullptr) {
+				player->setDir(ivec2(0, 0));
+
+				if (!npc->isAdjacentTo(playerTile)) {
+						npc->close();
+						return true;
+				}
+
+				if (event.type == SDL_EVENT_KEY_DOWN &&
+						!event.key.repeat) {
+						switch (event.key.key) {
+								case SDLK_ESCAPE:
+										npc->close();
+										break;
+
+								case SDLK_E:
+										npc->interact();
+										break;
+
+								case SDLK_1:
+										npc->purchase(*player, 0);
+										break;
+
+								case SDLK_2:
+										npc->purchase(*player, 1);
+										break;
+
+								case SDLK_3:
+										npc->purchase(*player, 2);
+										break;
+
+								case SDLK_4:
+										npc->purchase(*player, 3);
+										break;
+
+								case SDLK_5:
+										npc->purchase(*player, 4);
+										break;
+
+								default:
+										break;
+						}
+				}
+				return true;
+		}
+
+		if (event.type == SDL_EVENT_KEY_DOWN &&
+				!event.key.repeat &&
+				event.key.key == SDLK_E &&
+				entityManager.isPlayerTurn() &&
+				!player->inventoryOpen()) {
+				npc = map.getNearbyNPC(playerTile);
+
+				if (npc != nullptr) {
+						player->setDir(ivec2(0, 0));
+						npc->interact();
+						return true;
+				}
+		}
+
+		return false;
+}
+
 

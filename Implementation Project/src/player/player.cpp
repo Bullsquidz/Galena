@@ -116,3 +116,37 @@ void Player::drawUI(SDL_Renderer* renderer){
 
 		printText(renderer, msg, fvec2(healthBarPos.x + padding/2, healthBarPos.y + padding/2), 8);
 }
+PlayerSaveData Player::getSaveData() const {
+		return {
+				static_cast<int>(pos.x / cellSize),
+				static_cast<int>(pos.y / cellSize),
+				name,
+				profession,
+				attributes,
+				inventory,
+				//gold
+		};
+}
+
+void Player::loadSaveData(const PlayerSaveData& data) {
+		name = data.playerName;
+		profession = data.profession;
+		attributes = data.attributes;
+		inventory = data.inventory;
+		//gold = data.gold;
+
+		setPos(fvec2(
+				data.tileX * cellSize,
+				data.tileY * cellSize
+		));
+}
+
+void Player::setCharacter(
+		const std::string& playerName,
+		Profession p,
+		Attributes a
+) {
+		name = playerName;
+		profession = p;
+		attributes = a;
+}

@@ -8,10 +8,25 @@
 #include "essentials/HELL.h"
 #include "texture/textureTown.h"
 #include "tile/tile.h"
+#include "entity/entity.h"
 
 class Map{
 		public:
 		static constexpr int mapSize = 41;
+    void placeNPC(NPC npc);
+
+		NPC* getNearbyNPC(ivec2 playerTile);
+		NPC* getOpenNPC();
+
+		void drawNPCs(
+			SDL_Renderer* renderer,
+			fvec2 playerPos
+		) const;
+
+		void drawNPCUI(
+			SDL_Renderer* renderer,
+			uint32_t playerGold
+		) const;
 		
 		Map();
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
@@ -60,5 +75,7 @@ class Map{
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 		};
+    private:
+    std::vector<NPC> npcList;
 };
 #endif

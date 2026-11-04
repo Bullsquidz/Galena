@@ -51,6 +51,8 @@ class Game{
 				//GameShit
 				bool quit = false;
 				SDL_Event e;
+				bool handleNPCInput(const SDL_Event& event);
+
 };
 
 
