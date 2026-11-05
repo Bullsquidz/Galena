@@ -23,8 +23,8 @@ void EntityManager::placeEntity(uint8_t id, fvec2 p){
 		Entity e(&entityDict.at(id), p);
 		entityList.push_back(e);
 }
-void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount){
-		itemList.push_back({id,p,amount});
+void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){
+		itemList.push_back({id,p,amount, dropFlag});
 }
 
 
@@ -92,8 +92,12 @@ void EntityManager::deathCollector(){
 
 void EntityManager::findItemToAddToInventory(){
 		for (int i = 0; i < itemList.size(); i++){
-				if (itemList.at(i).pos == player.getPos() / cellSize){
+				if (itemList.at(i).justDropped){
+						itemList.at(i).justDropped = false;
+						continue;
+				}
 
+				if (itemList.at(i).pos == player.getTPos()){
 
 						Item groundItem = itemList.at(i);
 						if (itemDict[groundItem.id].stack){

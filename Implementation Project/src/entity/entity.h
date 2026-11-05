@@ -31,6 +31,7 @@ class Entity{
 				}
 				Entity() : entry(nullptr) {}
 				fvec2 getPos() { return pos; }
+				fvec2 getTPos() { return fvec2(pos.x / cellSize, pos.y / cellSize);}
 				void setPos(fvec2 p) { pos = curPos = nxtPos = p; }
 
 				ivec2& 	getDir()					{ return dir; }
@@ -74,10 +75,10 @@ class Entity{
 				fvec2 nxtPos;
 
 				//Inventory shit
-				Item* equipment[9] = {
+				Item* equipment[8] = {
 						nullptr, nullptr, nullptr, 
 						nullptr, nullptr, nullptr, 
-						nullptr, nullptr, nullptr, };
+						nullptr, nullptr};
 		private:
 				EntityENTRY* entry = nullptr;
 				uint8_t damage = 1;

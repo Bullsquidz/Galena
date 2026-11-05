@@ -18,18 +18,20 @@ void Player::input(SDL_Event e){
 		}
 
 		if (e.type == SDL_EVENT_KEY_DOWN){
-				if (e.key.key == SDLK_TAB)
+				if (e.key.key == SDLK_TAB){
+						selIndex = 0;
 						inInventory = !inInventory;
-
+				}
+				
 				if (inInventory){
 						if (selectedItem){
 								if (e.key.key == SDLK_W){
 										if (selIndex == 0)
-												selIndex = inventory.size()-1;
+												selIndex = 1;
 										else 
 												selIndex--;
 								}else if (e.key.key == SDLK_S){
-										if (selIndex == inventory.size()-1)
+										if (selIndex == 1)
 												selIndex = 0;
 										else 
 												selIndex++;
@@ -38,6 +40,18 @@ void Player::input(SDL_Event e){
 								if (e.key.key == SDLK_RETURN){
 										Item* curItem = &inventory.at(invIndex);
 										ItemENTRY* curItemEntry = &itemDict[curItem->id];
+										if (selIndex == 1){
+												if (curItemEntry->equipmentType != -1)
+														if (equipment[curItemEntry->equipmentType] == curItem)
+																equipment[curItemEntry->equipmentType] = nullptr;
+
+												invIndex = 0;
+												selectedItem = false;
+												droppingItem = curItem;
+												droppingItemIndex = invIndex;
+												inInventory = false;
+												return;
+										}
 										switch(curItemEntry->itemType){
 												case CONSUMABLE: 
 														if (selIndex == 0){
@@ -53,11 +67,17 @@ void Player::input(SDL_Event e){
 														}
 												break;
 												case EQUIPMENT: 
-														if (selIndex == 0)
-																equipment[curItemEntry->equipmentType] = curItem; break;
+														if (selIndex == 0){
+																if (equipment[curItemEntry->equipmentType] == curItem){
+																		equipment[curItemEntry->equipmentType] = nullptr;
+																		setMaxHealth();
+																}else{
+																		equipment[curItemEntry->equipmentType] = curItem;
+																		setMaxHealth();
+																}
+														}
+														break;
 										}
-
-										SDL_Log("%d",equipment[LEFT_HAND]->id);
 
 								}
 
@@ -80,6 +100,7 @@ void Player::input(SDL_Event e){
 								selectedItem = !selectedItem;
 				}
 				else{
+						invIndex = 0;
 						selectedItem = false;
 				}
 
@@ -106,6 +127,7 @@ void Player::drawInventory(SDL_Renderer* renderer){
 
 		for (int i = 0; i < inventory.size(); i++){
 				Item* item = &inventory.at(i);
+				ItemENTRY* itemENTRY = &itemDict.at(item->id);
 				
 				itemDict[item->id].texture.render(renderer, 
 								fvec2(windowPos.x + borderSize + selectionOffset, 
@@ -125,7 +147,41 @@ void Player::drawInventory(SDL_Renderer* renderer){
 										windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
 								textSize);
 
-				for (int j = 0; j < 9; j++){
+				switch (itemENTRY->itemType){
+						case CONSUMABLE:
+								printText(renderer, ((itemENTRY->healthDelta > 0)? "+" : "") + std::to_string(itemENTRY->healthDelta) + " HP", 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+						break;
+						case EQUIPMENT:
+								if (itemENTRY->healthDelta != 0){
+										printText(renderer, std::to_string(itemENTRY->healthDelta) + 
+												((itemENTRY->equipmentType == LEFT_HAND || itemENTRY->equipmentType == RIGHT_HAND)? " DMG" : " VIT"), 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+								}
+								if (itemENTRY->strengthDelta != 0){
+										printText(renderer, std::to_string(itemENTRY->strengthDelta) + (" STR"), 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+								}
+								if (itemENTRY->resistanceDelta != 0){
+										printText(renderer, std::to_string(itemENTRY->resistanceDelta) + (" RES"), 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+								}
+
+						break;
+						default:
+								printText(renderer, "This shouldnt appear", fvec2(windowPos.x + 300, windowPos.y + borderSize + (i * iconSize + iconSize/4)), textSize/2);
+						break;
+				}
+
+				for (int j = 0; j < 8; j++){
 						if (equipment[j] == item){
 								printText(renderer, "*", fvec2(windowPos.x + borderSize,
 																						windowPos.y + borderSize + (i * iconSize)), 
@@ -167,7 +223,42 @@ void Player::drawInventory(SDL_Renderer* renderer){
 				}
 		}
 
+
 }
+
+void Player::debugUI(SDL_Renderer* renderer){
+		UI_Window w(renderer, 
+						fvec2(5, 
+								SCREENHEIGHT - 100 - 25), 
+						fvec2(250,
+								100)
+		);
+		int txtSz = 8;
+		int txtPd = 2;
+
+		std::vector<std::pair<int,std::string>> contents = {
+				{16, 	"SSS Menu  DEBUG"},
+				{8,		"Vitality   (VIT): " + std::to_string(attributes.vitality)},
+				{8,		"Strength   (STR): " + std::to_string(attributes.strength)},
+				{8,		"Resistance (RES): " + std::to_string(attributes.resistance)},
+				{8,		"Agility    (AGI): " + std::to_string(attributes.agility)},
+				{2, ""},
+				{8, "Total Damage (DMG): " + std::to_string(getDamage())},
+				{8, "Health (HP): " + std::to_string(health) + " / " + std::to_string(maxHealth)}
+		};
+
+		int vspace = 0;
+		for (int i = 0; i < contents.size(); i++){
+				vspace += (i > 0)? contents[i-1].first + txtPd : 0;
+				
+						printText(renderer, contents[i].second, 
+								fvec2(w.pos.x + w.pad,
+										w.pos.y + w.pad + vspace ), 
+								contents[i].first);
+		}
+
+}
+
 
 void Player::drawUI(SDL_Renderer* renderer){
 		int textSize = 8;
@@ -190,4 +281,6 @@ void Player::drawUI(SDL_Renderer* renderer){
 		SDL_RenderFillRect(renderer, &backRect);
 
 		printText(renderer, msg, fvec2(healthBarPos.x + padding/2, healthBarPos.y + padding/2), 8);
+
+		debugUI(renderer);
 }
