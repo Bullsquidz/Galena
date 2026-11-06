@@ -1,6 +1,7 @@
 #include "player.h"
 
 
+
 Player::Player(){
 	pos.x = 0;
 	pos.y = 0;
@@ -10,11 +11,35 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 	const bool *key = SDL_GetKeyboardState(NULL);
 	dir = ivec2(0,0);
 
-	if (!inInventory){
+	if (!inInventory && SideArmAttackUIShow == false){//If the inventory is open, then the player cannot move.
 		if (key[SDL_SCANCODE_D]) dir.x += 1;
 		if (key[SDL_SCANCODE_A]) dir.x -= 1;
 		if (key[SDL_SCANCODE_W]) dir.y -= 1;
 		if (key[SDL_SCANCODE_S]) dir.y += 1;
+
+		//Special Side Arm Attack
+		if (key[SDL_SCANCODE_F] && equipment[RIGHT_HAND] != -1){
+			SideArmAttackUIShow = true;
+		}
+	}
+
+	if(!inInventory && SideArmAttackUIShow == true){
+		if (key[SDL_SCANCODE_ESCAPE]){
+			SideArmAttackUIShow = false;
+		}
+
+		else{
+			if (key[SDL_SCANCODE_D] && !key[SDL_SCANCODE_A] && !key[SDL_SCANCODE_W] && !key[SDL_SCANCODE_S]) SideArmAimDirection = "East";
+			else if (key[SDL_SCANCODE_A] && !key[SDL_SCANCODE_D] && !key[SDL_SCANCODE_W] && !key[SDL_SCANCODE_S]) SideArmAimDirection = "West";
+			else if (key[SDL_SCANCODE_W] && !key[SDL_SCANCODE_A] && !key[SDL_SCANCODE_D] && !key[SDL_SCANCODE_S]) SideArmAimDirection = "North";
+			else if (key[SDL_SCANCODE_S] && !key[SDL_SCANCODE_A] && !key[SDL_SCANCODE_D] && !key[SDL_SCANCODE_W]) SideArmAimDirection = "South";
+			
+			else if (key[SDL_SCANCODE_RETURN]){//Scans for enter being pressed
+				SideArmAttack=true;
+			}
+			
+		}
+
 	}
 
 	if (e.type == SDL_EVENT_KEY_DOWN){
@@ -110,6 +135,12 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 	}
 
+}
+
+void Player::DrawRangedAttackUI(SDL_Renderer* renderer){//Draws the UI for the ranged attack
+
+	//Goal draw a highlighted box around the direction the attack is going to take place
+	
 }
 
 void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the player

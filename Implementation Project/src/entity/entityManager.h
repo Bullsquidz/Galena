@@ -18,6 +18,10 @@ class EntityManager{
 			deathCollector(); 
 			findItemToAddToInventory();
 		}
+		
+		//void RangedSingleAttack(fvec2 playerPos, std::string direction, uint8_t damage);
+		//void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage)
+		void RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage);
 
 		void DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos);
 

@@ -11,6 +11,7 @@
 #include "font/font.h"
 #include "essentials/timeWizard.h"
 #include "entity/entity.h"
+
 #include "ui/ui.h"
 
 
@@ -41,6 +42,8 @@ struct Attributes{
 	uint8_t resistance = 0;
 	uint8_t agility = 0;
 };
+
+class EntityManager;
 
 class Player : public Entity{
 	public:
@@ -103,6 +106,26 @@ class Player : public Entity{
 		void dropSaidItem() { 
 			droppingItem = nullptr; 
 			inventory.erase(inventory.begin() + droppingItemIndex); }
+		
+
+		//SideArm Attack Related datamembers and functions
+		bool SideArmAttackUIShow=false;
+		bool SideArmAttack=false;
+		std::string SideArmAimDirection="North";
+
+		void DrawRangedAttackUI(SDL_Renderer* renderer);
+		//the ranged attack function is in the EntityManager class
+		
+
+
+
+		//Attribute Getters
+		int getIntelligence() { return attributes.intelligence; }
+		int getResistance() { return attributes.resistance; }
+		int getAgility() { return attributes.agility; }
+		int getStrength() { return attributes.strength; }
+		int getVitality() { return attributes.vitality; }
+		
 
 
 	private:
@@ -111,7 +134,7 @@ class Player : public Entity{
 		Profession profession;
 		Attributes attributes;
 
-
+		
 		
 		bool inInventory = false;
 		uint8_t invIndex = 0;

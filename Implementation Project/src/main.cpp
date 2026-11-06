@@ -36,7 +36,6 @@ void SDLClose(){
 
 int main(int argc, char* argv[]){
 
-
 	if (!SDLInit())
 		return 1;
 

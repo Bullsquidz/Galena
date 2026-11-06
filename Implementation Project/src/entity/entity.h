@@ -58,6 +58,7 @@ class Entity{
 
 		}
 		uint8_t getHealth() { return health; }
+		uint8_t getMaxHealth() { return maxHealth; }
 		virtual uint8_t getDamage() { return damage; }
 		virtual std::string getName() const {return entry->name;}
 		EntityENTRY* getEntry() { return entry; }

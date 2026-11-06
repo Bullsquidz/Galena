@@ -54,21 +54,27 @@ void Game::LOGIC(){
 
 	if (entityManager.isPlayerTurn()) {
 		//player->input();
-
-		if (player->getDir().x != 0 || player->getDir().y != 0) {
-			map.checkTileBounds(player->getPos(), player->getDir());
-			Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
-			if (targetEntity){
-				entityManager.combat(*player, *targetEntity);
-			}
-
-			player->setTargetPosition();
+		if (player->SideArmAttack){
+			player->SideArmAttack=false;
+			//entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getIntelligence()+player->RIGHT_HAND);
 			entityManager.rotateTurn();
 		}
+		else{
+			if (player->getDir().x != 0 || player->getDir().y != 0) {
+				map.checkTileBounds(player->getPos(), player->getDir());
+				Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
+				if (targetEntity){
+					entityManager.combat(*player, *targetEntity);
+				}
 
-		else if (Item* ITD = player->itemToDrop(); ITD != nullptr){
-			entityManager.placeItem(static_cast<ITEM>(ITD->id), player->getTPos(), ITD->amount, DROPPED);
-			player->dropSaidItem();
+				player->setTargetPosition();
+				entityManager.rotateTurn();
+			}
+
+			else if (Item* ITD = player->itemToDrop(); ITD != nullptr){
+				entityManager.placeItem(static_cast<ITEM>(ITD->id), player->getTPos(), ITD->amount, DROPPED);
+				player->dropSaidItem();
+			}
 		}
 
 	} 
@@ -100,6 +106,10 @@ void Game::DRAW(){
 	player->drawUI(renderer);
 	if (player->inventoryOpen())
 		player->drawInventory(renderer);
+
+	if (player->SideArmAttackUIShow){
+		player->DrawRangedAttackUI(renderer);
+	}
 
 
 	//FPS COUNTER

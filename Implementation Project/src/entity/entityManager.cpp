@@ -98,12 +98,76 @@ void EntityManager::deathCollector(){//When an entity dies, this function remove
 	}
 }
 
+
+
+
+
+void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage){//Draws the attack for the ranged weapon
+	fvec2 pos = playerPos;
+	//ivec2 dir goal is to 
+
+	//Attacks in the direction chosen, stretching all the way across the screen and only stopping at the first entity it hits, approaches end of screen, or obstructed by obstacle on the map
+	if (direction == "North"){
+		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches upwards vertically across the screen
+			pos.y -= 1;
+			ivec2 checkDir(0, -1);
+			Entity* targetEntity=checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				//Resetplayer position to the original position so that the player does not move when attacking
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+	else if (direction == "South"){
+		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across the screen
+			pos.y += 1;
+			ivec2 checkDir(0, 1);
+			Entity* targetEntity = checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+
+	else if (direction == "East"){
+		for (int i = 0; i < SCREENWIDTH / cellSize; i++){//Stretches right horizontally across the screen
+			pos.x += 1;
+			ivec2 checkDir(1, 0);
+			Entity* targetEntity = checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+
+	else if (direction == "West"){
+		for (int i = 0; i < SCREENWIDTH / cellSize; i++){//Stretches left horizontally across the screen
+			pos.x -= 1;
+			ivec2 checkDir(-1, 0);
+			Entity* targetEntity = checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+	
+
+}
+
 void EntityManager::DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos){//Draws the health bar for an entity
 	fvec2 pos = entity->getPos();
 
 	//Calculate the position of the health bar relative to the player
-	pos.x = pos.x * cellSize - playerPos.x + HALFSW - halfCS;//
-	pos.y = pos.y * cellSize - playerPos.y + HALFSH - halfCS;
+	pos.x = pos.x * cellSize - playerPos.x + HALFSW -halfCS;//
+	pos.y = pos.y * cellSize - playerPos.y + HALFSH -halfCS;
 
 	//If there is no static casted towards float, the health bar just prestos to nothingness
 
@@ -111,10 +175,10 @@ void EntityManager::DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* ent
 	SDL_SetRenderDrawColor(renderer, 0,0,0,255);//Draws the black background for the healthbar
 	SDL_RenderFillRect(renderer, &backRect);
 
-	float healthPercent = (entity->getHealth()) / static_cast<float>(entity->getEntry()->maxHealth);
+	float healthPercent = (entity->getHealth()) / static_cast<float>(entity->getMaxHealth());
 											//    Entities current health/max health
 	SDL_FRect healthRect = {pos.x + 1, pos.y - 9, (static_cast<float>(cellSize) - 2) * healthPercent, 3};
-	SDL_SetRenderDrawColor(renderer, 255,0,0,255);//
+	SDL_SetRenderDrawColor(renderer, 255,0,0,255);//Sets the color of the healthbar to red
 	SDL_RenderFillRect(renderer, &healthRect);//Fills the healthbar based off of the percentage of the entity's health from healthPercent calculation
 }
 
