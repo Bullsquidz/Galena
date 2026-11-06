@@ -34,4 +34,17 @@ Controls So Far:
   *Move East:key[D]
   *Move Down:key[S]
   *Open Inventory:key[Tab]
-  *Close Inventory(Required Inventory Opened):key[ESC]
+    +Within Inventory:
+      -To Interact With Item within Inventory: key[ENTER]
+      -Close Inventory(Required Inventory Opened):key[ESC]
+
+
+Actions So Far:
+  *Performing a Melee Attack
+    +Walk/Move into Enemy
+  *Consuming Item
+    +Interact and Use Consumable Item within Inventory
+  *Performing a Range/Special Attack
+    +Have a Side Arm Equipped capable of performing this type of attack:
+      -
+    

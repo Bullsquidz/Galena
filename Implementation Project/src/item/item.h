@@ -8,26 +8,26 @@
 #define CONSUMABLE 0
 #define EQUIPMENT 1
 
-#define LEFT_HAND		0
+#define LEFT_HAND	0
 #define RIGHT_HAND	1
-#define HEAD				2
-#define NECK 				3
-#define TORSO 			4
-#define LEGS 				5
-#define RING_1 			6
-#define RING_2 			7
+#define HEAD		2
+#define NECK 		3
+#define TORSO 		4
+#define LEGS 		5
+#define RING_1 		6
+#define RING_2 		7
 
 #define SINGLE 	0
 #define STACK 	1
 
-struct Item{
+struct Item{//What makes up an item
 	uint8_t id;
 	fvec2 pos;
 	uint8_t amount = 1;
 	bool justDropped = false; //This is so you dont pick shit up you just dropped lol.
 };
 
-struct ItemENTRY{
+struct ItemENTRY{//How an item is defined in the dictionary
 	std::string name;
 	uint8_t itemType;
 	Texture texture;
@@ -46,6 +46,7 @@ struct ItemENTRY{
 enum ITEM{
 	SWORD,
 	EVIL_SWORD,
+	FIRE_WAND,
 	WANDERER_MASK,
 	WANDERER_BOOTS,
 	WANDERER_ROBE,
@@ -59,9 +60,12 @@ enum ITEM{
 	GREATER_BLUE_POTION
 };
 
+//This is the item dictionary, it defines all the items being used within the game. Each item within this vector is assembled by 
+//{name, itemType, texture, stack, equipmentType, ((healthDelta, strengthDelta, resistanceDelta)->This section is dependent on the itemType)}
 inline std::vector<ItemENTRY> itemDict = {
 	{"Sword", 						EQUIPMENT, 	Texture("sword.png"), 						SINGLE, LEFT_HAND,	4},
 	{"Evil Sword", 				EQUIPMENT, 	Texture("evilSword.png"), 				SINGLE, LEFT_HAND,	8},
+	{"Fire Wand", 				EQUIPMENT, 	Texture("fireWand.png"), 				SINGLE, RIGHT_HAND,	10},
 
 	{"Wanderer Mask", 		EQUIPMENT, 	Texture("wandererMask.png"), 			SINGLE, HEAD,				5,},
 	{"Wanderer Boots", 		EQUIPMENT, 	Texture("wandererLeggings.png"), 	SINGLE, LEGS,				0,	1},

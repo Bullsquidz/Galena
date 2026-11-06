@@ -1,6 +1,7 @@
 #include "entity/entityManager.h"
 
-void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
+void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This function draws all entities and items on the map in accordance to the player's position
+	//fvec2 tracks the player's position and draws all entities and items relative to that position.
 	for (int i = 0; i < itemList.size(); i++){
 		ItemENTRY* item = &itemDict[itemList.at(i).id];
 		item->texture.render(renderer,
@@ -19,16 +20,16 @@ void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
 	tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
 }
 
-void EntityManager::placeEntity(uint8_t id, fvec2 p){
+void EntityManager::placeEntity(uint8_t id, fvec2 p){//Places an entity on the map, just like the dummy
 	Entity e(&entityDict.at(id), p);
 	entityList.push_back(e);
 }
-void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){
+void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){//Places an item on the ground, this goes with the itemList vector
 	itemList.push_back({id,p,amount, dropFlag});
 }
 
 
-Player* EntityManager::createPlayer(PlayerCreation p){
+Player* EntityManager::createPlayer(PlayerCreation p){//Creates the player object
 	
 	player = Player(p.name, p.profession, p.attributes);
 
@@ -37,7 +38,7 @@ Player* EntityManager::createPlayer(PlayerCreation p){
 
 
 double t = 0;
-void EntityManager::moveEntities(){
+void EntityManager::moveEntities(){//This function is control of the movement of all entities and their turn order
 	if (t >= 1)
 		t = 1;
 
@@ -54,7 +55,7 @@ void EntityManager::moveEntities(){
 
 }
 
-Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){
+Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){//This function checks if an entity is in the path of another entity
 	fvec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
 	for (int i = 0; i < entityList.size(); i++){
 		if (entityList.at(i).getPos() == targetPos){
@@ -66,7 +67,7 @@ Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){
 	return nullptr;
 }
 
-void EntityManager::combat(Entity& entity1, Entity& entity2){
+void EntityManager::combat(Entity& entity1, Entity& entity2){//Melee Combat System between entities, enttiy1 attacks entity2
 	std::string e1 = entity1.getName();
 	std::string e2 = entity2.getName();
 
@@ -83,7 +84,7 @@ void EntityManager::combat(Entity& entity1, Entity& entity2){
 	SDL_Log("%s strikes %s <%d>", e1.c_str(), e2.c_str(), entity2.getHealth());
 }
 
-void EntityManager::deathCollector(){																			
+void EntityManager::deathCollector(){//When an entity dies, this function removes them from the entity List																			
 	std::vector<int> dead = {};
 	for(int i = 0; i < entityList.size(); i++){
 		if (entityList.at(i).isDead())
@@ -95,8 +96,9 @@ void EntityManager::deathCollector(){
 	}
 }
 
-void EntityManager::findItemToAddToInventory(){
-	for (int i = 0; i < itemList.size(); i++){
+void EntityManager::findItemToAddToInventory(){//This function checks to see if the player is standing on top of an item
+
+	for (int i = 0; i < itemList.size(); i++){//Used to prevent the player from picking up an item they just dropped
 		if (itemList.at(i).justDropped){
 			itemList.at(i).justDropped = false;
 			continue;

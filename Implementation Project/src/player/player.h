@@ -14,12 +14,12 @@
 #include "ui/ui.h"
 
 
-enum PLAYERACTION{
+enum PLAYERACTION{//Player Actions Possible
 	NONE,
 	EXAMINE
 };
 
-enum Profession{
+enum Profession{//Classes
 	Warrior,
 	Thief,
 	Mage,
