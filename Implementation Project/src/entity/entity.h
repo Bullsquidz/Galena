@@ -117,7 +117,7 @@ class NPC {
 
 				bool isOpen() const { return open; }
 
-				//bool purchase(Player& player, std::size_t stockIndex);
+				bool purchase(Player& player, std::size_t stockIndex);
 
 				void drawUI(
 						SDL_Renderer* renderer,

@@ -48,28 +48,25 @@ void NPC::close() {
 		statusMessage.clear();
 }
 
-//bool NPC::purchase(Player& player, std::size_t stockIndex) {
-		// if (!open || stockIndex >= stock.size())
-		// 		return false;
+bool NPC::purchase(Player& player, std::size_t stockIndex) {
+		if (!open || stockIndex >= stock.size())
+			return false;
 
-		// const ShopItem& shopItem = stock[stockIndex];
+		const ShopItem& shopItem = stock[stockIndex];
 
-		// if (player.buyItem(shopItem.itemId, shopItem.price)) {
-		// 		statusMessage =
-		// 				"Enjoy your " +
-		// 				itemDict[shopItem.itemId].name +
-		// 				"!";
+		if (player.buyItem(shopItem.itemId, shopItem.price)) {
+		 		statusMessage = "Enjoy your " + itemDict[shopItem.itemId].name + "!";
 
-		// 		return true;
-		// }
+		 	return true;
+		 }
 
-		// statusMessage =
-		// 		player.getGold() < shopItem.price
-		// 		? "Come back when you're a little richer!"
-		// 		: "Your bag is full";
+		statusMessage =
+		 	player.getGold() < shopItem.price
+		 	? "Come back when you're a little richer!"
+		 	: "Your bag is full";
 
-		// return false;
-//}
+		return false;
+}
 
 void NPC::drawUI(
 		SDL_Renderer* renderer,

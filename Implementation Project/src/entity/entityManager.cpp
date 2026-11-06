@@ -140,3 +140,7 @@ void EntityManager::loadSaveData(
 				}
 		}
 }
+void EntityManager::clearFloor() {
+		entityList.clear();
+		itemList.clear();
+}

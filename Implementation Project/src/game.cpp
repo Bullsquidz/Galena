@@ -1,4 +1,5 @@
 #include "game.h"
+#include <utility>
 
 Game::Game(SDL_Window* w, SDL_Renderer* r){
 		window = w;
@@ -23,6 +24,22 @@ bool Game::INIT(){
 		entityManager.placeEntity(TEST_DUMMY, fvec2(30,18));
 		entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
 		entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
+		NPC merchant(
+				"Merchant",
+				TEST_DUMMY,
+				ivec2(16, 15),
+				{
+						"Welcome, traveler!",
+						"Take a look at my wares."
+				}
+		);
+
+		merchant.addItemForSale(RED_POTION, 10);
+		merchant.addItemForSale(GREEN_POTION, 15);
+		merchant.addItemForSale(BLUE_POTION, 20);
+		merchant.addItemForSale(SWORD, 50);
+
+		map.placeNPC(std::move(merchant));
 
 		return true;
 }
@@ -87,6 +104,8 @@ void Game::DRAW(){
 		if (player->inventoryOpen())
 				player->drawInventory(renderer);
 
+		map.drawNPCUI(renderer, player->getGold());
+
 
 		//FPS COUNTER
 		printText(renderer, fpsCounter, fvec2(0,0), 8);
@@ -118,6 +137,13 @@ void Game::RUN(){
 										player = entityManager.createPlayer(
 																characterCreation.GETPLAYER());
 										player->setPos(fvec2(15*cellSize, 15*cellSize));
+										player->addGold(100);
+										//To change which floor is loaded uncomment this function can change filename too
+										// if (!loadFloor("floor01.txt")) {
+										// 		SDL_Log("Failed to load the first floor.");
+										// 		quit = true;
+										// 		break;
+										// }
 										gameState = GAME;
 								}
 								break;
@@ -153,43 +179,43 @@ bool Game::handleNPCInput(const SDL_Event& event) {
 						return true;
 				}
 
-				// if (event.type == SDL_EVENT_KEY_DOWN &&
-				// 		!event.key.repeat) {
-				// 		switch (event.key.key) {
-				// 				case SDLK_ESCAPE:
-				// 						npc->close();
-				// 						break;
+				if (event.type == SDL_EVENT_KEY_DOWN &&
+						!event.key.repeat) {
+						switch (event.key.key) {
+								case SDLK_ESCAPE:
+										npc->close();
+										break;
 
-				// 				case SDLK_E:
-				// 						npc->interact();
-				// 						break;
+								case SDLK_E:
+										npc->interact();
+										break;
 
-				// 				case SDLK_1:
-				// 						npc->purchase(*player, 0);
-				// 						break;
+								case SDLK_1:
+										npc->purchase(*player, 0);
+										break;
 
-				// 				case SDLK_2:
-				// 						npc->purchase(*player, 1);
-				// 						break;
+								case SDLK_2:
+										npc->purchase(*player, 1);
+										break;
 
-				// 				case SDLK_3:
-				// 						npc->purchase(*player, 2);
-				// 						break;
+								case SDLK_3:
+										npc->purchase(*player, 2);
+										break;
 
-				// 				case SDLK_4:
-				// 						npc->purchase(*player, 3);
-				// 						break;
+								case SDLK_4:
+										npc->purchase(*player, 3);
+										break;
 
-				// 				case SDLK_5:
-				// 						npc->purchase(*player, 4);
-				// 						break;
+								case SDLK_5:
+										npc->purchase(*player, 4);
+										break;
 
-				// 				default:
-				// 						break;
-				// 		}
+								default:
+										break;
+						}
 				}
-				//return true;
-		
+				return true;
+		}
 
 		if (event.type == SDL_EVENT_KEY_DOWN &&
 				!event.key.repeat &&
@@ -208,5 +234,26 @@ bool Game::handleNPCInput(const SDL_Event& event) {
 		return false;
 }
 
+bool Game::loadFloor(const std::string& filename) {
+		// Change floors only when movement has finished.
+		if (player == nullptr || !entityManager.isPlayerTurn())
+				return false;
+
+		if (!map.loadFromFile(filename))
+				return false;
+
+		entityManager.clearFloor();
+
+		const ivec2 spawn = map.getSpawnTile();
+
+		player->setDir(ivec2(0, 0));
+
+		player->setPos(fvec2(
+				spawn.x * cellSize,
+				spawn.y * cellSize
+		));
+
+		return true;
+}
 
 

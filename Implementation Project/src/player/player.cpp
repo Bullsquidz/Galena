@@ -116,6 +116,38 @@ void Player::drawUI(SDL_Renderer* renderer){
 
 		printText(renderer, msg, fvec2(healthBarPos.x + padding/2, healthBarPos.y + padding/2), 8);
 }
+bool Player::buyItem(uint8_t itemId, uint16_t price) {
+		if (itemId >= itemDict.size() || gold < price)
+				return false;
+
+		if (itemDict[itemId].stack) {
+				for (Item& inventoryItem : inventory) {
+						if (inventoryItem.id == itemId) {
+								if (inventoryItem.amount ==
+										std::numeric_limits<uint8_t>::max())
+										return false;
+
+								++inventoryItem.amount;
+								gold -= price;
+								return true;
+						}
+				}
+		}
+
+		inventory.push_back({itemId, fvec2(0, 0), 1});
+		gold -= price;
+		return true;
+}
+
+void Player::addGold(uint32_t amount) {
+		const uint32_t maximum =
+				std::numeric_limits<uint32_t>::max();
+
+		if (amount > maximum - gold)
+				gold = maximum;
+		else
+				gold += amount;
+}
 PlayerSaveData Player::getSaveData() const {
 		return {
 				static_cast<int>(pos.x / cellSize),

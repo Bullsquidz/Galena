@@ -46,7 +46,7 @@ class Game{
 				std::string fpsCounter;
 				float clock = 0;
 
-
+				bool loadFloor(const std::string& filename);
 
 				//GameShit
 				bool quit = false;

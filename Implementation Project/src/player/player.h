@@ -77,6 +77,10 @@ class Player : public Entity{
 				uint8_t getDamage() { return attributes.strength; }
 				std::vector<Item> inventory;
 
+				uint32_t getGold() const { return gold; }
+				void addGold(uint32_t amount);
+				bool buyItem(uint8_t itemId, uint16_t price);
+
 				PlayerSaveData getSaveData() const;
 				void loadSaveData(const PlayerSaveData& data);
 
@@ -98,6 +102,7 @@ class Player : public Entity{
 
 				bool selectedItem = false;
 				uint8_t selIndex = 0;
+				uint32_t gold = 0;
 };
 
 #endif

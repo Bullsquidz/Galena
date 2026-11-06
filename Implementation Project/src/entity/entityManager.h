@@ -33,6 +33,7 @@ class EntityManager{
 						const MapSaveData& data,
 						int mapSize
 				);
+				void clearFloor();
 
 		private:
 				Player player;

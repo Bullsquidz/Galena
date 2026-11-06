@@ -9,6 +9,8 @@
 #include "texture/textureTown.h"
 #include "tile/tile.h"
 #include "entity/entity.h"
+#include <string>
+#include <vector>
 
 class Map{
 		public:
@@ -27,6 +29,12 @@ class Map{
 			SDL_Renderer* renderer,
 			uint32_t playerGold
 		) const;
+
+    bool loadFromFile(const std::string& filename);
+
+		ivec2 getSpawnTile() const {
+				return spawnTile;
+		}
 		
 		Map();
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
@@ -77,5 +85,6 @@ class Map{
 		};
     private:
     std::vector<NPC> npcList;
+    ivec2 spawnTile = ivec2(15, 15);
 };
 #endif

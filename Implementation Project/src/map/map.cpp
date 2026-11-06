@@ -1,5 +1,10 @@
 #include "map.h"
 #include <utility>
+#include <algorithm>
+#include <fstream>
+#include <limits>
+#include <sstream>
+#include <string>
 
 Map::Map(){
 }
@@ -135,5 +140,149 @@ void Map::drawNPCUI(
 ) const {
 		for (const NPC& npc : npcList)
 				npc.drawUI(renderer, playerGold);
+}
+
+bool Map::loadFromFile(const std::string& filename) {
+		std::ifstream file(filename);
+
+		if (!file.is_open()) {
+				SDL_Log(
+						"Could not open map file: %s",
+						filename.c_str()
+				);
+				return false;
+		}
+
+		std::ostringstream cleanedText;
+		std::string line;
+
+		while (std::getline(file, line)) {
+				const std::size_t commentPos = line.find('#');
+
+				if (commentPos != std::string::npos)
+						line.erase(commentPos);
+
+				std::replace(
+						line.begin(),
+						line.end(),
+						',',
+						' '
+				);
+
+				cleanedText << line << '\n';
+		}
+
+		if (file.bad()) {
+				SDL_Log(
+						"Error reading map file: %s",
+						filename.c_str()
+				);
+				return false;
+		}
+
+		std::istringstream input(cleanedText.str());
+
+		int width = 0;
+		int height = 0;
+		int spawnX = 0;
+		int spawnY = 0;
+
+		if (!(input >> width >> height >> spawnX >> spawnY)) {
+				SDL_Log(
+						"Invalid map header: %s",
+						filename.c_str()
+				);
+				return false;
+		}
+
+		if (width <= 0 || width > mapSize ||
+				height <= 0 || height > mapSize) {
+				SDL_Log(
+						"Map dimensions must be between 1 and %d: %s",
+						mapSize,
+						filename.c_str()
+				);
+				return false;
+		}
+
+		if (spawnX < 0 || spawnX >= width ||
+				spawnY < 0 || spawnY >= height) {
+				SDL_Log(
+						"Map spawn is outside the layout: %s",
+						filename.c_str()
+				);
+				return false;
+		}
+
+
+		uint8_t loadedMap[mapSize][mapSize] = {};
+
+		if (tileDict.empty()) {
+				SDL_Log("Cannot load a map: tileDict is empty.");
+				return false;
+		}
+
+		for (int y = 0; y < height; ++y) {
+				for (int x = 0; x < width; ++x) {
+						int tileId = 0;
+
+						if (!(input >> tileId)) {
+								SDL_Log(
+										"Missing or invalid tile at (%d, %d): %s",
+										x,
+										y,
+										filename.c_str()
+								);
+								return false;
+						}
+
+						if (tileId < 0 ||
+								tileId >
+										std::numeric_limits<uint8_t>::max() ||
+								static_cast<std::size_t>(tileId) >=
+										tileDict.size()) {
+								SDL_Log(
+										"Invalid tile ID %d at (%d, %d): %s",
+										tileId,
+										x,
+										y,
+										filename.c_str()
+								);
+								return false;
+						}
+
+						loadedMap[y][x] =
+								static_cast<uint8_t>(tileId);
+				}
+		}
+
+		std::string extra;
+
+		if (input >> extra) {
+				SDL_Log(
+						"Unexpected data after map layout: %s",
+						filename.c_str()
+				);
+				return false;
+		}
+
+		if (!tileDict[loadedMap[spawnY][spawnX]].passable) {
+				SDL_Log(
+						"Player spawn must be on a passable tile: %s",
+						filename.c_str()
+				);
+				return false;
+		}
+
+		for (int y = 0; y < mapSize; ++y) {
+				for (int x = 0; x < mapSize; ++x)
+						valueMap[y][x] = loadedMap[y][x];
+		}
+
+		spawnTile = ivec2(spawnX, spawnY);
+
+		npcList.clear();
+
+		return true;
 }
 
