@@ -208,7 +208,7 @@ void Game::RUN(){
 
 		LOGIC();
 
-		
+		//Sound Effects for Melee Attacks
 		for (Entity& entity : entityManager.entityList) {
 
 			if (entity.meleeOccured){

@@ -43,8 +43,8 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					ItemENTRY* curItemEntry = &itemDict[curItem->id];
 					if (selIndex == 1){
 						if (curItemEntry->equipmentType != -1)
-							if (equipment[curItemEntry->equipmentType] == curItem)
-								equipment[curItemEntry->equipmentType] = nullptr;
+							if (equipment[curItemEntry->equipmentType] == invIndex)
+								equipment[curItemEntry->equipmentType] = -1;
 
 						invIndex = 0;
 						selectedItem = false;
@@ -67,13 +67,13 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 							}
 							break;
 						case EQUIPMENT: 
-							if (selIndex == 0){
-								if (equipment[curItemEntry->equipmentType] == curItem){
-									equipment[curItemEntry->equipmentType] = nullptr;
+							if (selIndex == 0){//Already equipped, then unequip
+								if (equipment[curItemEntry->equipmentType] == invIndex){
+									equipment[curItemEntry->equipmentType] = -1;
 									setMaxHealth();
 								}
-								else{
-									equipment[curItemEntry->equipmentType] = curItem;
+								else{//Note equipped so equip it
+									equipment[curItemEntry->equipmentType] = invIndex;
 									setMaxHealth();
 								}
 							}
@@ -185,7 +185,7 @@ void Player::drawInventory(SDL_Renderer* renderer){
 		}
 
 		for (int j = 0; j < 8; j++){
-			if (equipment[j] == item){
+			if (equipment[j] == i){
 				printText(renderer, "*", fvec2(windowPos.x + borderSize,windowPos.y + borderSize + (i * iconSize)), textSize);
 				continue;
 			}
@@ -212,7 +212,7 @@ void Player::drawInventory(SDL_Renderer* renderer){
 		switch(curItem->itemType){
 			case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
 			case EQUIPMENT: 	
-				if (equipment[curItem->equipmentType] == &inventory.at(invIndex))
+				if (equipment[curItem->equipmentType] == invIndex)
 					printText(renderer, "Unequip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize);
 				else
 					printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); 

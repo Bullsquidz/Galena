@@ -68,17 +68,17 @@ class Player : public Entity{
 		//Combat Related
 		uint8_t getDamage() override {
 			uint8_t total = attributes.strength;
-			if (equipment[HEAD] != nullptr) 	total += itemDict[equipment[HEAD]->id].strengthDelta;
-			if (equipment[NECK] != nullptr)  	total += itemDict[equipment[NECK]->id].strengthDelta;
-			if (equipment[TORSO] != nullptr) 	total += itemDict[equipment[TORSO]->id].strengthDelta;
-			if (equipment[LEGS] != nullptr) 	total += itemDict[equipment[LEGS]->id].strengthDelta;
-			if (equipment[RING_1] != nullptr) total += itemDict[equipment[RING_1]->id].strengthDelta;
-			if (equipment[RING_2] != nullptr) total += itemDict[equipment[RING_2]->id].strengthDelta;
+			if (equipment[HEAD] != -1) 	total += itemDict[equipment[HEAD]].strengthDelta;
+			if (equipment[NECK] != -1)  	total += itemDict[equipment[NECK]].strengthDelta;
+			if (equipment[TORSO] != -1) 	total += itemDict[equipment[TORSO]].strengthDelta;
+			if (equipment[LEGS] != -1) 	total += itemDict[equipment[LEGS]].strengthDelta;
+			if (equipment[RING_1] != -1) total += itemDict[equipment[RING_1]].strengthDelta;
+			if (equipment[RING_2] != -1) total += itemDict[equipment[RING_2]].strengthDelta;
 
 
 
-			if (equipment[LEFT_HAND] != nullptr) 
-				total *= itemDict[equipment[LEFT_HAND]->id].healthDelta * 0.5;
+			if (equipment[LEFT_HAND] != -1) 
+				total *= itemDict[equipment[LEFT_HAND]].healthDelta * 0.5;
 			else
 				total *= 0.5;
 			return total;
@@ -86,12 +86,12 @@ class Player : public Entity{
 
 		void setMaxHealth(){
 			maxHealth = 5 * attributes.vitality;
-			if (equipment[HEAD] != nullptr) maxHealth += itemDict[equipment[HEAD]->id].healthDelta;
-			if (equipment[NECK] != nullptr) maxHealth += itemDict[equipment[NECK]->id].healthDelta;
-			if (equipment[TORSO] != nullptr) maxHealth += itemDict[equipment[TORSO]->id].healthDelta;
-			if (equipment[LEGS] != nullptr) maxHealth += itemDict[equipment[LEGS]->id].healthDelta;
-			if (equipment[RING_1] != nullptr) maxHealth += itemDict[equipment[RING_1]->id].healthDelta;
-			if (equipment[RING_2] != nullptr) maxHealth += itemDict[equipment[RING_2]->id].healthDelta;
+			if (equipment[HEAD] != -1) maxHealth += itemDict[equipment[HEAD]].healthDelta;
+			if (equipment[NECK] != -1) maxHealth += itemDict[equipment[NECK]].healthDelta;
+			if (equipment[TORSO] != -1) maxHealth += itemDict[equipment[TORSO]].healthDelta;
+			if (equipment[LEGS] != -1) maxHealth += itemDict[equipment[LEGS]].healthDelta;
+			if (equipment[RING_1] != -1) maxHealth += itemDict[equipment[RING_1]].healthDelta;
+			if (equipment[RING_2] != -1) maxHealth += itemDict[equipment[RING_2]].healthDelta;
 
 			if (health > maxHealth)
 				health = maxHealth;

@@ -79,10 +79,7 @@ class Entity{
 		fvec2 nxtPos;
 
 		//Inventory shit
-		Item* equipment[8] = {
-			nullptr, nullptr, nullptr, 
-			nullptr, nullptr, nullptr, 
-			nullptr, nullptr};
+		int equipment[8] = {-1,-1,-1,-1,-1,-1,-1,-1};//There was a bug I found that causes the whole system to fail if a new sword was picked up of the same type as the one you already have equipped
 	private:
 		EntityENTRY* entry = nullptr;
 		uint8_t damage = 1;
