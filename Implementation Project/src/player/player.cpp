@@ -74,8 +74,12 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 						invIndex = 0;
 						selectedItem = false;
 						droppingItem = curItem;
+						if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped)
+								equipment[curItemEntry->equipmentType] = -1;
+						curItem->equipped = false;
 						droppingItemIndex = invIndex;
 						inInventory = false;
+						
 						return;
 					}
 					switch(curItemEntry->itemType){
@@ -93,27 +97,24 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 							break;
 						case EQUIPMENT: 
 							if (selIndex == 0){//Already equipped, then unequip
-								if (equipment[curItemEntry->equipmentType] == invIndex){
+								if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped){
 									equipment[curItemEntry->equipmentType] = -1;
-									setMaxHealth();
 								}
 								else{//Note equipped so equip it
-									equipment[curItemEntry->equipmentType] = invIndex;
-									setMaxHealth();
+									equipment[curItemEntry->equipmentType] = curItem->id;
+									curItem->equipped = true;
 								}
+								setMaxHealth();
 							}
 							break;
 					}
-
 				}
-
-			}
-			else{
+			} else {
 				selIndex = 0;
 				if (e.key.key == SDLK_W){
 					if (invIndex == 0)
 						invIndex = inventory.size()-1;
-					else 
+					else
 						invIndex--;
 				}
 				else if (e.key.key == SDLK_S){
@@ -122,6 +123,10 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					else 
 						invIndex++;
 				}
+
+				//if (e.key.key == SDLK_TILDE){
+				//		if ()
+				//}
 			}
 
 			if (e.key.key == SDLK_RETURN)
@@ -139,9 +144,36 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 void Player::DrawRangedAttackUI(SDL_Renderer* renderer){//Draws the UI for the ranged attack
 
-	//Goal draw a highlighted box around the direction the attack is going to take place
+	//Goal draw a high opacity rectangle in the direction the attack is going to take place
+	SDL_SetRenderDrawColor(renderer, 0,0,255,150);//Parameters are for (R,G,B,A) respectively with A being the opacity of the rectangle
+	//rectangle is drawn beginning for the center of the player and extends to the edge of the screen in the direction of the attack
+	fvec2 playerCenter = getPos();
+	fvec2 rectPos = playerCenter;
+	//Should start from the center of the player to the edge of the screen to if North or South ScreenHeight, if East or West ScreenWidth
+	fvec2 rectSize;
+	
+	if (SideArmAimDirection == "North"){
+		rectSize = fvec2(32, playerCenter.y);
+		rectPos = fvec2(playerCenter.x, 0);
+	}
+	else if (SideArmAimDirection == "South"){
+		rectSize = fvec2(32, SCREENHEIGHT - playerCenter.y);
+		rectPos = fvec2(playerCenter.x, playerCenter.y);
+	}
+	else if (SideArmAimDirection == "East"){
+		rectSize = fvec2(SCREENWIDTH-playerCenter.x, 32);
+		rectPos = fvec2(playerCenter.x, playerCenter.y - 16);
+	}
+	else if (SideArmAimDirection == "West"){
+		rectSize = fvec2(playerCenter.x, 32);
+		rectPos = fvec2(0, playerCenter.y);
+	}
+
+	SDL_FRect rect = {rectPos.x, rectPos.y, rectSize.x, rectSize.y};
+	SDL_RenderFillRect(renderer, &rect);
 	
 }
+
 
 void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the player
 
@@ -216,7 +248,7 @@ void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the 
 		}
 
 		for (int j = 0; j < 8; j++){
-			if (equipment[j] == i){
+			if (equipment[j] == item->id && item->equipped){
 				printText(renderer, "*", fvec2(windowPos.x + borderSize,windowPos.y + borderSize + (i * iconSize)), textSize);
 				continue;
 			}
