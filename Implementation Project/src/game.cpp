@@ -56,7 +56,8 @@ void Game::LOGIC(){
 		//player->input();
 		if (player->SideArmAttack){
 			player->SideArmAttack=false;
-			//entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getIntelligence()+player->RIGHT_HAND);
+			player->SideArmAttackUIShow=false;
+			entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
 			entityManager.rotateTurn();
 		}
 		else{

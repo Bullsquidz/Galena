@@ -23,7 +23,7 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 		}
 	}
 
-	if(!inInventory && SideArmAttackUIShow == true){
+	if(!inInventory && SideArmAttackUIShow == true){//This is where the display and attack is happening
 		if (key[SDL_SCANCODE_ESCAPE]){
 			SideArmAttackUIShow = false;
 		}
@@ -63,7 +63,7 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 						selIndex++;
 				}
 
-				if (e.key.key == SDLK_RETURN){
+				if (e.key.key == SDLK_RETURN){//If the player presses enter, then the selected item is used or dropped
 					Item* curItem = &inventory.at(invIndex);
 					ItemENTRY* curItemEntry = &itemDict[curItem->id];
 					if (selIndex == 1){
@@ -80,15 +80,18 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					}
 					switch(curItemEntry->itemType){
 						case CONSUMABLE: 
-							if (selIndex == 0){
+							if (selIndex == 0){//
 							health += curItemEntry->healthDelta;
 
 							if (health > maxHealth)
 								health = maxHealth;
 
-							curItem->amount--;
-							if (curItem->amount <= 0)
-								inventory.erase(inventory.begin() + invIndex);
+							curItem->amount--;//If the item is used, then reduce the amount of the item by 1
+							if (curItem->amount <= 0)//If the item is used up, then remove it from the inventory
+								
+
+								inventory.erase(inventory.begin() + invIndex);//buggy
+								
 							}
 							break;
 						case EQUIPMENT: 
@@ -139,7 +142,33 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 void Player::DrawRangedAttackUI(SDL_Renderer* renderer){//Draws the UI for the ranged attack
 
-	//Goal draw a highlighted box around the direction the attack is going to take place
+	//Goal draw a high opacity rectangle in the direction the attack is going to take place
+	SDL_SetRenderDrawColor(renderer, 0,0,255,150);//Parameters are for (R,G,B,A) respectively with A being the opacity of the rectangle
+	//rectangle is drawn beginning for the center of the player and extends to the edge of the screen in the direction of the attack
+	fvec2 playerCenter = getPos();
+	fvec2 rectPos = playerCenter;
+	//Should start from the center of the player to the edge of the screen to if North or South ScreenHeight, if East or West ScreenWidth
+	fvec2 rectSize;
+	
+	if (SideArmAimDirection == "North"){
+		rectSize = fvec2(32, playerCenter.y);
+		rectPos = fvec2(playerCenter.x, 0);
+	}
+	else if (SideArmAimDirection == "South"){
+		rectSize = fvec2(32, SCREENHEIGHT - playerCenter.y);
+		rectPos = fvec2(playerCenter.x, playerCenter.y);
+	}
+	else if (SideArmAimDirection == "East"){
+		rectSize = fvec2(SCREENWIDTH-playerCenter.x, 32);
+		rectPos = fvec2(playerCenter.x, playerCenter.y - 16);
+	}
+	else if (SideArmAimDirection == "West"){
+		rectSize = fvec2(playerCenter.x, 32);
+		rectPos = fvec2(0, playerCenter.y);
+	}
+
+	SDL_FRect rect = {rectPos.x, rectPos.y, rectSize.x, rectSize.y};
+	SDL_RenderFillRect(renderer, &rect);
 	
 }
 
