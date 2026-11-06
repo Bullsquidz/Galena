@@ -3,6 +3,12 @@
 
 #include <SDL3/SDL.h>
 #include <string>
+
+#include <SDL3_mixer/SDL_mixer.h>
+
+
+
+
 #include "essentials/HELL.h"
 #include "essentials/timeWizard.h"
 
@@ -17,41 +23,44 @@
 
 
 enum GameState{
-		CREATION,
-		GAME
+	CREATION,
+	GAME
 };
 
 class Game{
-		public:
-				Game(SDL_Window* w, SDL_Renderer* r);
-				bool INIT();
-				void LOGIC();
-				void DRAW();
-				void RUN();
-				void CLOSE();
+	public:
+		Game(SDL_Window* w, SDL_Renderer* r);
+		bool INIT();
+		void LOGIC();
+		void DRAW();
+		void RUN();
+		void CLOSE();
+		int level=0;
 
-		private:
-				SDL_Window *window = nullptr;
-				SDL_Renderer *renderer = nullptr;
-				GameState gameState = CREATION;
-
-
-				Map map;
-				Player* player;
-				EntityManager entityManager;
-				
-				Creation characterCreation;
-				
-				TimeWizard timeWizard;
-				std::string fpsCounter;
-				float clock = 0;
+	private:
+		SDL_Window *window = nullptr;
+		SDL_Renderer *renderer = nullptr;
+		GameState gameState = CREATION;
 
 
+		Map map;
+		Player* player;
+		EntityManager entityManager;
+		
+		Creation characterCreation;
+		
+		TimeWizard timeWizard;
+		std::string fpsCounter;
+		float clock = 0;
 
-				//GameShit
-				bool quit = false;
-				SDL_Event e;
+
+
+		//GameShit
+		bool quit = false;
+		SDL_Event e;
 };
+
+
 
 
 #endif

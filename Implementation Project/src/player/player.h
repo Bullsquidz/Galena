@@ -4,6 +4,7 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <complex>
 #include <istream>
 #include <vector>
 #include "item/item.h"
@@ -11,73 +12,138 @@
 #include "essentials/timeWizard.h"
 #include "entity/entity.h"
 
+#include "ui/ui.h"
 
-enum PLAYERACTION{
-		NONE,
-		EXAMINE
+
+enum PLAYERACTION{//Player Actions Possible
+	NONE,
+	EXAMINE
 };
 
-enum Profession{
-		Warrior,
-		Thief,
-		Mage,
+enum Profession{//Classes
+	Warrior,
+	Thief,
+	Mage,
 };
 
 inline const std::string professionToString(Profession p){
-		switch (p){
-				case Warrior: return "Warrior";
-				case Thief: return "Thief";
-				case Mage: return "Mage";
-				default: 	return "Unknown";
-		}
+	switch (p){
+		case Warrior: return "Warrior";
+		case Thief: return "Thief";
+		case Mage: return "Mage";
+		default: 	return "Unknown";
+	}
 }
 
 struct Attributes{
-		uint8_t vitality = 0;
-		uint8_t strength = 0;
-		uint8_t resistance = 0;
-		uint8_t agility = 0;
+	uint8_t vitality = 0;
+	uint8_t strength = 0;
+	uint8_t intelligence = 0;
+	uint8_t resistance = 0;
+	uint8_t agility = 0;
 };
 
+class EntityManager;
+
 class Player : public Entity{
-		public:
-				Player(std::string n, Profession p, Attributes a){ 
-						name = n;
-						profession = p;
-						attributes = a;
+	public:
+		Player(std::string n, Profession p, Attributes a){ 
+			name = n;
+			profession = p;
+			attributes = a;
 
-						maxHealth = 5 * attributes.vitality;
-						health = maxHealth;
-				};
-				Player();
-				void input(SDL_Event e);
+			setMaxHealth();
+			health = maxHealth / 2;
+		};
+		Player();
+		void input(SDL_Event e);
 
 
 
-				//InventoryRelated
-				void drawInventory(SDL_Renderer* renderer);
-				void drawUI(SDL_Renderer* renderer);
-				bool inventoryOpen() { return inInventory; }
-				
-				//Movement Related 
-				std::string getName() const override { return name; }
+		//InventoryRelated
+		void drawInventory(SDL_Renderer* renderer);
+		void drawUI(SDL_Renderer* renderer);
+		void debugUI(SDL_Renderer* renderer);
+		bool inventoryOpen() { return inInventory; }
+		
+		//Movement Related 
+		std::string getName() const override { return name; }
 
-				//Combat Related
-				uint8_t getDamage() { return attributes.strength; }
-				std::vector<Item> inventory;
+		//Combat Related
+		uint8_t getDamage() override {
+			uint8_t total = attributes.strength;
+			if (equipment[HEAD] != -1) 	total += itemDict[equipment[HEAD]].strengthDelta;
+			if (equipment[NECK] != -1)  	total += itemDict[equipment[NECK]].strengthDelta;
+			if (equipment[TORSO] != -1) 	total += itemDict[equipment[TORSO]].strengthDelta;
+			if (equipment[LEGS] != -1) 	total += itemDict[equipment[LEGS]].strengthDelta;
+			if (equipment[RING_1] != -1) total += itemDict[equipment[RING_1]].strengthDelta;
+			if (equipment[RING_2] != -1) total += itemDict[equipment[RING_2]].strengthDelta;
 
-		private:
-				//Class shit
-				std::string name = "DANI";
-				Profession profession;
-				Attributes attributes;
 
-				//Inventory shit
-				bool inInventory = false;
-				uint8_t invIndex = 0;
 
-				bool selectedItem = false;
-				uint8_t selIndex = 0;
+			if (equipment[LEFT_HAND] != -1) 
+				total *= itemDict[equipment[LEFT_HAND]].healthDelta * 0.5;
+			else
+				total *= 0.5;
+			return total;
+		}
+
+		void setMaxHealth(){
+			maxHealth = 5 * attributes.vitality;
+			if (equipment[HEAD] != -1) maxHealth += itemDict[equipment[HEAD]].healthDelta;
+			if (equipment[NECK] != -1) maxHealth += itemDict[equipment[NECK]].healthDelta;
+			if (equipment[TORSO] != -1) maxHealth += itemDict[equipment[TORSO]].healthDelta;
+			if (equipment[LEGS] != -1) maxHealth += itemDict[equipment[LEGS]].healthDelta;
+			if (equipment[RING_1] != -1) maxHealth += itemDict[equipment[RING_1]].healthDelta;
+			if (equipment[RING_2] != -1) maxHealth += itemDict[equipment[RING_2]].healthDelta;
+
+			if (health > maxHealth)
+				health = maxHealth;
+		}
+
+		std::vector<Item> inventory;
+		Item* itemToDrop() { return droppingItem; }
+		void dropSaidItem() { 
+			droppingItem = nullptr; 
+			inventory.erase(inventory.begin() + droppingItemIndex); }
+		
+
+		//SideArm Attack Related datamembers and functions
+		bool SideArmAttackUIShow=false;
+		bool SideArmAttack=false;
+		std::string SideArmAimDirection="North";
+
+		void DrawRangedAttackUI(SDL_Renderer* renderer);
+		//the ranged attack function is in the EntityManager class
+		
+
+
+
+		//Attribute Getters
+		int getIntelligence() { return attributes.intelligence; }
+		int getResistance() { return attributes.resistance; }
+		int getAgility() { return attributes.agility; }
+		int getStrength() { return attributes.strength; }
+		int getVitality() { return attributes.vitality; }
+		
+
+
+	private:
+		//Class shit
+		std::string name = "DANI";
+		Profession profession;
+		Attributes attributes;
+
+		
+		
+		bool inInventory = false;
+		uint8_t invIndex = 0;
+
+		Item* droppingItem = nullptr;
+		uint8_t droppingItemIndex = 0;
+
+		bool selectedItem = false;
+		uint8_t selIndex = 0;
 };
 
 #endif
