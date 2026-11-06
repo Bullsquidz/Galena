@@ -13,19 +13,19 @@ enum Stage{
 };
 
 struct PlayerCreation{
-		std::string name;
-		Profession profession;
-		Attributes attributes;
+	std::string name;
+	Profession profession;
+	Attributes attributes;
 };
 
 
 //UI SHIT
 struct ProfessionOption{
-		Profession profession;
-		std::string description;
-		Attributes attributes;
-		fvec2 pos;
-		fvec2 size;
+	Profession profession;
+	std::string description;
+	Attributes attributes;
+	fvec2 pos;
+	fvec2 size;
 };
 
 class CharacterCreation{/*

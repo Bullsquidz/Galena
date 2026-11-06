@@ -6,13 +6,13 @@ TGT=
 
 ifeq ($(OS),Windows_NT)
 	CPL = x86_64-w64-mingw32-g++
-	INC = -Isrc -I/mingw64/include/SDL3 -I/mingw64/include/SDL3_image -I/mingw64/include/SDL3_mixer
-	LIB = -lmingw32 -lSDL3 -lSDL3_image -lSDL3_mixer
+	INC = -Isrc -I/mingw64/include/SDL3 -I/mingw64/include/SDL3_image
+	LIB = -lmingw32 -lSDL3 -lSDL3_image
 	TGT = a.exe
 else
 	CPL = g++
-	INC = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image  -I/usr/include/SDL3_mixer
-	LIB = -lSDL3 -lSDL3_image  -lSDL3_mixer
+	INC = -Isrc -I/usr/include/SDL3 -I/usr/include/SDL3_image
+	LIB = -lSDL3 -lSDL3_image
 	TGT = a
 endif
 

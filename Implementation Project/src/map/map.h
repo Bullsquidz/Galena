@@ -10,7 +10,7 @@
 #include "tile/tile.h"
 
 class Map{
-		public:
+    public:
 		static constexpr int mapSize = 41;
 		
 		Map();

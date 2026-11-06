@@ -14,41 +14,43 @@
 #include "texture/textureTown.h"
 #include "font/font.h"
 #include "entity/entityManager.h"
-#include <SDL3_mixer/SDL_mixer.h>
 
 
 enum GameState{
-		CREATION,
-		GAME
+	CREATION,
+	GAME
 };
 
 class Game{
-		public:
-				Game(SDL_Window* w, SDL_Renderer* r);
-				bool INIT();
-				void LOGIC();
-				void DRAW();
-				void RUN();
-				void CLOSE();
+	public:
+		Game(SDL_Window* w, SDL_Renderer* r);
+		bool INIT();
+		void LOGIC();
+		void DRAW();
+		void RUN();
+		void CLOSE();
 
-		private:
-				SDL_Window *window = nullptr;
-				SDL_Renderer *renderer = nullptr;
-				GameState gameState = CREATION;
-
-
-				Map map;
-				Player* player;
-				EntityManager entityManager;
-				
-				Creation characterCreation;
-				
-				TimeWizard timeWizard;
-				std::string fpsCounter;
-				float clock = 0;
+	private:
+		SDL_Window *window = nullptr;
+		SDL_Renderer *renderer = nullptr;
+		GameState gameState = CREATION;
 
 
+		Map map;
+		Player* player;
+		EntityManager entityManager;
+		
+		Creation characterCreation;
+		
+		TimeWizard timeWizard;
+		std::string fpsCounter;
+		float clock = 0;
 
+
+
+		//GameShit
+		bool quit = false;
+		SDL_Event e;
 };
 
 

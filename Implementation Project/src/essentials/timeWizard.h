@@ -20,7 +20,6 @@ class TimeWizard {
 
 		TimeWizard();
 		double getCurTime();
-		
 		void frameCap();
 		void print();
 };

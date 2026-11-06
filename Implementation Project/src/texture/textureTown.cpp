@@ -40,17 +40,17 @@ bool initTextures(SDL_Renderer* renderer){
 }
 
 void destroyTextures(){
-		for(int i = 0; i < tileDict.size(); i++){
-			for (int j = 0; j < tileDict[i].textures.size(); j++){
-				tileDict[i].textures[j].destroyTexture();	
-			}
+	for(int i = 0; i < tileDict.size(); i++){
+		for (int j = 0; j < tileDict[i].textures.size(); j++){
+			tileDict[i].textures[j].destroyTexture();	
 		}
+	}
 
-		for (int i = 0; i < itemDict.size(); i++){
-			itemDict.at(i).texture.destroyTexture();
-		}
+	for (int i = 0; i < itemDict.size(); i++){
+		itemDict.at(i).texture.destroyTexture();
+	}
 
-		for (auto& element : alphabet){
-			element.second.destroyTexture();
-		}
+	for (auto& element : alphabet){
+		element.second.destroyTexture();
+	}
 }

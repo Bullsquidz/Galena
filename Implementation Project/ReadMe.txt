@@ -28,8 +28,6 @@ Instead include a ReadMe file documenting instructions for how to download such 
 Include here files that your group either created or edited, and instructions on how and where
 to get anything else that may be needed to build your project.
 
-
-
 Controls So Far:
   *Move North:key[W]
   *Move West:key[A]
@@ -37,4 +35,3 @@ Controls So Far:
   *Move Down:key[S]
   *Open Inventory:key[Tab]
   *Close Inventory(Required Inventory Opened):key[ESC]
-  
