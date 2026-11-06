@@ -128,16 +128,20 @@ void Game::RUN(){
 	}
 
 	MIX_Audio* level0_BackgroundMusic=MIX_LoadAudio(mixer,"audio/IntroLevelBackgroundMusic.mp3",false);//Load Music File
-	if(!level0_BackgroundMusic){
+	MIX_Audio* meleeSound=MIX_LoadAudio(mixer,"audio/MeleeSound.mp3",false);//Load Music File
+	if(!level0_BackgroundMusic||!meleeSound){
 		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
 		MIX_DestroyMixer(mixer); // Fixed function name
 	}
+	
 
 
 	MIX_Track* level0_track = MIX_CreateTrack(mixer);//A track is needed to play the music file
-	if(!level0_track) {
+	MIX_Track* meleeSound_track = MIX_CreateTrack(mixer);//Melee sound track is needed to play the melee sound effect
+	if(!level0_track||!meleeSound_track){ 
 		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
 		MIX_DestroyAudio(level0_BackgroundMusic);
+		MIX_DestroyAudio(meleeSound);
 		MIX_DestroyMixer(mixer); 
 	
 
@@ -148,6 +152,14 @@ void Game::RUN(){
 		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
 		MIX_DestroyTrack(level0_track);
 		MIX_DestroyAudio(level0_BackgroundMusic);
+		MIX_DestroyMixer(mixer); 
+
+	}
+
+	if(!MIX_SetTrackAudio(meleeSound_track,meleeSound)){//Set the track to play the audio file/music file
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyTrack(meleeSound_track);
+		MIX_DestroyAudio(meleeSound);
 		MIX_DestroyMixer(mixer); 
 
 	}
@@ -163,15 +175,10 @@ void Game::RUN(){
 			MIX_DestroyTrack(level0_track);
 			MIX_DestroyAudio(level0_BackgroundMusic);
 			MIX_DestroyMixer(mixer);
-		} else{
+		} 
+		else{
 			music_playing=true;
 		}
-
-		
-		
-
-
-
 
 		SDL_DestroyProperties(PlayingMusic);}
 
@@ -200,6 +207,20 @@ void Game::RUN(){
 		}
 
 		LOGIC();
+
+		
+		for (Entity& entity : entityManager.entityList) {
+
+			if (entity.meleeOccured){
+				//SDL_Log("Melee Occured towards %s", entity.getName().c_str()); //Testing/Debugging Melee
+				entity.meleeOccured=false;//Reset their melee status
+
+				SDL_PropertiesID MeleeSoundProperties = SDL_CreateProperties();
+				SDL_SetNumberProperty(MeleeSoundProperties, MIX_PROP_PLAY_LOOPS_NUMBER, 0);//Play the sound effect once, indicated by the 0
+				MIX_PlayTrack(meleeSound_track, MeleeSoundProperties);
+			}
+		}
+
 		DRAW();
 	}
 

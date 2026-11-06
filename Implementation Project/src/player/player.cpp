@@ -285,3 +285,5 @@ void Player::drawUI(SDL_Renderer* renderer){
 
 	debugUI(renderer);
 }
+
+

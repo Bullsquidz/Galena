@@ -70,7 +70,10 @@ void EntityManager::combat(Entity& entity1, Entity& entity2){
 	std::string e1 = entity1.getName();
 	std::string e2 = entity2.getName();
 
+	entity2.meleeOccured=true;//Implemented for the sake of sound
+
 	entity2.takeDamage(entity1.getDamage());
+
 
 	if (entity2.getHealth() <= 0){
 		SDL_Log("%s died!", e2.c_str());

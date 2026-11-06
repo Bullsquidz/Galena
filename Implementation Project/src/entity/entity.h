@@ -64,6 +64,8 @@ class Entity{
 		void kill() { dead = true; }
 		bool isDead() { return dead; }
 
+		bool meleeOccured=false;
+
 
 	protected:
 

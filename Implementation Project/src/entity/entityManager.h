@@ -26,10 +26,12 @@ class EntityManager{
 		void combat(Entity& entity1, Entity& entity2);
 		void deathCollector();
 		void findItemToAddToInventory();
+
+		std::vector<Entity> entityList;//Needed to check the status of each entity so made public
 	private:
 		Player player;
 		bool playerTurn = true;
-		std::vector<Entity> entityList;
+		
 		std::vector<Item> itemList;
 };
 
