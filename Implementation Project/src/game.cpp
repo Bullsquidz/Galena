@@ -21,12 +21,15 @@ bool Game::INIT(){
 		return false;
 	}
 
+	//Bug Report: Dropping Items on the ground can cause a duplication bug
 	entityManager.placeItem(LESSER_RED_POTION, fvec2(12,12));
 	entityManager.placeItem(LESSER_RED_POTION, fvec2(12,13));
 	entityManager.placeItem(LESSER_GREEN_POTION, fvec2(11,27));
 	entityManager.placeItem(LESSER_BLUE_POTION, fvec2(29, 8));
 	entityManager.placeItem(SWORD, fvec2(15,12));
 	entityManager.placeItem(SWORD, fvec2(18,10));
+	entityManager.placeItem(FIRE_WAND, fvec2(19,10));
+	entityManager.placeItem(FIRE_WAND, fvec2(19,11));
 
 	entityManager.placeItem(WANDERER_BOOTS,				fvec2(15,29));
 	entityManager.placeItem(WANDERER_MASK,				fvec2(16,30));

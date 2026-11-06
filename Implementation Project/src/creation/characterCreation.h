@@ -35,7 +35,7 @@ struct ProfessionOption{
 class Creation{
 
 	public:
-		void stageNAMELOGIC(SDL_Event e){
+		void stageNAMELOGIC(SDL_Event e){//Handles the logic for when the user is inputtign their Name
 			if (e.type == SDL_EVENT_KEY_DOWN){
 				SDL_Keycode keycode = SDL_GetKeyFromScancode(e.key.scancode, e.key.mod, false);
 				if (e.key.key == SDLK_BACKSPACE && !player.name.empty())
@@ -53,7 +53,7 @@ class Creation{
 			}
 		}
 		
-		void stageNAMEDraw(SDL_Renderer* renderer, double clock){
+		void stageNAMEDraw(SDL_Renderer* renderer, double clock){//Draws the screen where the user inputs their Name
 			SDL_SetRenderDrawColor(renderer, 0,0,0,255);
 			SDL_RenderClear(renderer);
 			printText(renderer, "What is your name?", fvec2(50, 150), 16);
@@ -73,7 +73,7 @@ class Creation{
 		}
 
 		
-		void stagePROFESSIONLOGIC(SDL_Window* window, SDL_Event e){
+		void stagePROFESSIONLOGIC(SDL_Window* window, SDL_Event e){//Handles the logic for when the user is on the screen for choosing their Profession
 				if (e.type == SDL_EVENT_MOUSE_MOTION){
 						hoveredProfession = -1;
 						fvec2 mPos(e.motion.x, e.motion.y);
@@ -101,7 +101,7 @@ class Creation{
 				}
 		}
 
-		void stagePROFESSIONDraw(SDL_Renderer* renderer){
+		void stagePROFESSIONDraw(SDL_Renderer* renderer){//Draws the screen where the user chooses their Profession
 			SDL_SetRenderDrawColor(renderer, 0,0,0,255);
 			SDL_RenderClear(renderer);
 
@@ -128,6 +128,7 @@ class Creation{
 					std::string stats = 
 						"VIT " + std::to_string(option->attributes.vitality) +
 						"   STR " + std::to_string(option->attributes.strength) +
+						"   INT " + std::to_string(option->attributes.intelligence) +
 						"   RES " + std::to_string(option->attributes.resistance) +
 						"   AGI " + std::to_string(option->attributes.agility);
 
@@ -159,10 +160,11 @@ class Creation{
 
 	private:
 		Stage stage = NAME;
-		std::vector<ProfessionOption> professionOptions = {
-			{Warrior,"Sturdy and string.",{10,8,7,3}, fvec2(50,190), fvec2(265,70)},
-			{Thief,	"Quick on their feet.",	{6,5,4,10},	fvec2(50,270), fvec2(265,70)},
-			{Mage,	"Frail body, fierce mind.",	{5,3,9,6},fvec2(50,350), fvec2(265,70)}
+
+		std::vector<ProfessionOption> professionOptions = {//Where the class Options are drawn on the screen, as well as their stats and descriptions
+			{Warrior,"Sturdy and string.",{10,8,2,7,3}, fvec2(50,190), fvec2(345,70)},
+			{Thief,	"Quick on their feet.",	{6,5,4,4,10},	fvec2(50,270), fvec2(345,70)},
+			{Mage,	"Frail body, fierce mind.",	{5,3,8,9,6},fvec2(50,350), fvec2(345,70)}
 		};
 
 		PlayerCreation player;

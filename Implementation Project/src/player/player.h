@@ -37,6 +37,7 @@ inline const std::string professionToString(Profession p){
 struct Attributes{
 	uint8_t vitality = 0;
 	uint8_t strength = 0;
+	uint8_t intelligence = 0;
 	uint8_t resistance = 0;
 	uint8_t agility = 0;
 };

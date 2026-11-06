@@ -112,7 +112,7 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 }
 
-void Player::drawInventory(SDL_Renderer* renderer){
+void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the player
 
 	float selectionOffset = 8;
 	float borderSize = 4;
@@ -198,7 +198,7 @@ void Player::drawInventory(SDL_Renderer* renderer){
 		}
 	}
 
-	if (selectedItem){
+	if (selectedItem){//Draws the selection box for the selected item
 		fvec2 selectionSize(125,100);
 		fvec2 selectionPos(windowPos.x + windowSize.x + borderSize, windowPos.y);
 		outline = {selectionPos.x -1, selectionPos.y -1, selectionSize.x + 2, selectionSize.y + 2};
@@ -209,7 +209,7 @@ void Player::drawInventory(SDL_Renderer* renderer){
 		SDL_RenderFillRect(renderer, &backRect);
 
 		ItemENTRY* curItem = &itemDict[inventory.at(invIndex).id];
-		switch(curItem->itemType){
+		switch(curItem->itemType){//Draws the text for the selected item such as for consuming, equiping, and or dropping an item.
 			case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
 			case EQUIPMENT: 	
 				if (equipment[curItem->equipmentType] == invIndex)
@@ -232,7 +232,7 @@ void Player::drawInventory(SDL_Renderer* renderer){
 
 }
 
-void Player::debugUI(SDL_Renderer* renderer){
+void Player::debugUI(SDL_Renderer* renderer){//Where the stats of the player are drawn
 	UI_Window w(renderer, fvec2(5, SCREENHEIGHT - 100 - 25), fvec2(250,100));
 	int txtSz = 8;
 	int txtPd = 2;
@@ -241,6 +241,7 @@ void Player::debugUI(SDL_Renderer* renderer){
 		{16, 	"SSS Menu  DEBUG"},
 		{8,		"Vitality   (VIT): " + std::to_string(attributes.vitality)},
 		{8,		"Strength   (STR): " + std::to_string(attributes.strength)},
+		{8,		"Intell     (INT): " + std::to_string(attributes.intelligence)},
 		{8,		"Resistance (RES): " + std::to_string(attributes.resistance)},
 		{8,		"Agility    (AGI): " + std::to_string(attributes.agility)},
 		{2, ""},

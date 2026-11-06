@@ -2,19 +2,21 @@
 
 void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This function draws all entities and items on the map in accordance to the player's position
 	//fvec2 tracks the player's position and draws all entities and items relative to that position.
-	for (int i = 0; i < itemList.size(); i++){
+	for (int i = 0; i < itemList.size(); i++){//Draws the items on the ground which were placed via game.cpp
 		ItemENTRY* item = &itemDict[itemList.at(i).id];
 		item->texture.render(renderer,
 			fvec2(itemList.at(i).pos.x * cellSize - playerPos.x + HALFSW - halfCS, 
 			itemList.at(i).pos.y * cellSize - playerPos.y + HALFSH - halfCS));	
 	}
 
-	for (int i = 0; i < entityList.size(); i++){
+	for (int i = 0; i < entityList.size(); i++){//Draws all entities on map besides the player
 		Entity* entity = &entityList.at(i);
 		entity->getEntry()->texture.render(renderer,
 			fvec2(entity->getPos().x * cellSize - playerPos.x + HALFSW - halfCS, 
-			entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));	
-
+			entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));
+		
+		DrawEnemyEntityHealthBar(renderer, entity, playerPos);
+		
 	}
 
 	tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
@@ -94,6 +96,26 @@ void EntityManager::deathCollector(){//When an entity dies, this function remove
 	for (int i = 0; i < dead.size(); i++){
 		entityList.erase(entityList.begin() + dead.at(i));
 	}
+}
+
+void EntityManager::DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos){//Draws the health bar for an entity
+	fvec2 pos = entity->getPos();
+
+	//Calculate the position of the health bar relative to the player
+	pos.x = pos.x * cellSize - playerPos.x + HALFSW - halfCS;//
+	pos.y = pos.y * cellSize - playerPos.y + HALFSH - halfCS;
+
+	//If there is no static casted towards float, the health bar just prestos to nothingness
+
+	SDL_FRect backRect = {pos.x, pos.y - 10, static_cast<float>(cellSize), 5};
+	SDL_SetRenderDrawColor(renderer, 0,0,0,255);//Draws the black background for the healthbar
+	SDL_RenderFillRect(renderer, &backRect);
+
+	float healthPercent = (entity->getHealth()) / static_cast<float>(entity->getEntry()->maxHealth);
+											//    Entities current health/max health
+	SDL_FRect healthRect = {pos.x + 1, pos.y - 9, (static_cast<float>(cellSize) - 2) * healthPercent, 3};
+	SDL_SetRenderDrawColor(renderer, 255,0,0,255);//
+	SDL_RenderFillRect(renderer, &healthRect);//Fills the healthbar based off of the percentage of the entity's health from healthPercent calculation
 }
 
 void EntityManager::findItemToAddToInventory(){//This function checks to see if the player is standing on top of an item

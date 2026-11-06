@@ -43,6 +43,7 @@ struct ItemENTRY{//How an item is defined in the dictionary
 
 //When adding items, remember to add it here. 
 //MAKE SURE THE ORDER IS CORRECT, OTHERWISE YOU'LL START PLACING ITEMS YOU DONT ACTUALLY WANT.
+//Order should be as dictated by the 
 enum ITEM{
 	SWORD,
 	EVIL_SWORD,

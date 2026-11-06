@@ -19,6 +19,8 @@ class EntityManager{
 			findItemToAddToInventory();
 		}
 
+		void DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos);
+
 		void moveEntities();
 		Entity* checkEntityBounds(fvec2 pos, ivec2& dir);
 
