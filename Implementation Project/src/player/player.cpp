@@ -8,156 +8,261 @@ Player::Player(){//Base Player location
 
 }
 
-//When the user presses a button while inventory is closed that allows the user to interact with the game
-void Player::input(){
-		const bool *key = SDL_GetKeyboardState(NULL);
-		dir = ivec2(0,0);
+void Player::input(SDL_Event e){
+	const bool *key = SDL_GetKeyboardState(NULL);
+	dir = ivec2(0,0);
 
-		if (!inInventory){
-			if (key[SDL_SCANCODE_D]) dir.x += 1;//Moves the character down
-			if (key[SDL_SCANCODE_A]) dir.x -= 1;//Moves the character Left
-			if (key[SDL_SCANCODE_W]) dir.y -= 1;//Moves the character Up
-			if (key[SDL_SCANCODE_S]) dir.y += 1;//Moves the character down
+	if (!inInventory){
+		if (key[SDL_SCANCODE_D]) dir.x += 1;//Moves the character down
+		if (key[SDL_SCANCODE_A]) dir.x -= 1;//Moves the character Left
+		if (key[SDL_SCANCODE_W]) dir.y -= 1;//Moves the character Up
+		if (key[SDL_SCANCODE_S]) dir.y += 1;//Moves the character down
+	}
+
+	if (e.type == SDL_EVENT_KEY_DOWN){
+		if (e.key.key == SDLK_TAB){
+			selIndex = 0;
+			inInventory = !inInventory;
 		}
+		
+			if (inInventory){
+			if (selectedItem){
+					if (e.key.key == SDLK_W){
+							if (selIndex == 0)
+								selIndex = 1;
+							else 
+								selIndex--;
+					}else if (e.key.key == SDLK_S){
+							if (selIndex == 1)
+								selIndex = 0;
+							else 
+								selIndex++;
+					}
 
-		if (!inInventory && key[SDL_SCANCODE_TAB]) inInventory = true;
-		if (inInventory && key[SDL_SCANCODE_ESCAPE]) inInventory = false;
+							if (e.key.key == SDLK_RETURN){
+									Item* curItem = &inventory.at(invIndex);
+									ItemENTRY* curItemEntry = &itemDict[curItem->id];
+									if (selIndex == 1){
+											if (curItemEntry->equipmentType != -1)
+													if (equipment[curItemEntry->equipmentType] == curItem)
+															equipment[curItemEntry->equipmentType] = nullptr;
+
+											invIndex = 0;
+											selectedItem = false;
+											droppingItem = curItem;
+											droppingItemIndex = invIndex;
+											inInventory = false;
+											return;
+									}
+									switch(curItemEntry->itemType){
+											case CONSUMABLE: 
+													if (selIndex == 0){
+													health += curItemEntry->healthDelta;
+													if (health > maxHealth)
+															health = maxHealth;
+
+
+
+													curItem->amount--;
+													if (curItem->amount <= 0)
+															inventory.erase(inventory.begin() + invIndex);
+													}
+											break;
+											case EQUIPMENT: 
+													if (selIndex == 0){
+															if (equipment[curItemEntry->equipmentType] == curItem){
+																	equipment[curItemEntry->equipmentType] = nullptr;
+																	setMaxHealth();
+															}else{
+																	equipment[curItemEntry->equipmentType] = curItem;
+																	setMaxHealth();
+															}
+													}
+													break;
+									}
+
+							}
+
+					}else{
+							selIndex = 0;
+							if (e.key.key == SDLK_W){
+									if (invIndex == 0)
+											invIndex = inventory.size()-1;
+									else 
+											invIndex--;
+							}else if (e.key.key == SDLK_S){
+									if (invIndex == inventory.size()-1)
+											invIndex = 0;
+									else 
+											invIndex++;
+							}
+					}
+
+					if (e.key.key == SDLK_RETURN)
+							selectedItem = !selectedItem;
+			}
+	else{
+		invIndex = 0;
+		selectedItem = false;
+	}
+
+	}
+
+}
 
 		// if (!attackMenu && key[SDL_SCANCODE_E] && !inInventory) attackMenu=true;
 		// if (attackMenu && key[SDL_SCANCODE_ESCAPE]) attackMenu=false;
 
+		float selectionOffset = 8;
+		float borderSize = 4;
+		float textSize = 16;
+		float iconSize = 32;
+
+		fvec2 windowSize(400,iconSize * 10);
+		fvec2 windowPos(SCREENWIDTH / 2 - windowSize.x / 2, SCREENHEIGHT - 200 - windowSize.y);
+
+		SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
+		SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
+		SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+		SDL_RenderFillRect(renderer, &outline);
+		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
+		SDL_RenderFillRect(renderer, &backRect);
+
+		for (int i = 0; i < inventory.size(); i++){
+				Item* item = &inventory.at(i);
+				ItemENTRY* itemENTRY = &itemDict.at(item->id);
+				
+				itemDict[item->id].texture.render(renderer, 
+								fvec2(windowPos.x + borderSize + selectionOffset, 
+										windowPos.y + borderSize  + (i * iconSize)),
+								ivec2(iconSize, iconSize));
+				
+				std::string message = itemDict[item->id].name;
+
+
+				if (item->amount > 1)
+						message = itemDict[item->id].name + " x"+ std::to_string(item->amount);
+				
+
+
+				printText(renderer, message, 
+								fvec2(windowPos.x + borderSize + textSize + iconSize + selectionOffset, 
+										windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+								textSize);
+
+				switch (itemENTRY->itemType){
+						case CONSUMABLE:
+								printText(renderer, ((itemENTRY->healthDelta > 0)? "+" : "") + std::to_string(itemENTRY->healthDelta) + " HP", 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+						break;
+						case EQUIPMENT:
+								if (itemENTRY->healthDelta != 0){
+										printText(renderer, std::to_string(itemENTRY->healthDelta) + 
+												((itemENTRY->equipmentType == LEFT_HAND || itemENTRY->equipmentType == RIGHT_HAND)? " DMG" : " VIT"), 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+								}
+								if (itemENTRY->strengthDelta != 0){
+										printText(renderer, std::to_string(itemENTRY->strengthDelta) + (" STR"), 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+								}
+								if (itemENTRY->resistanceDelta != 0){
+										printText(renderer, std::to_string(itemENTRY->resistanceDelta) + (" RES"), 
+												fvec2(windowPos.x + 316, 
+														windowPos.y + borderSize + (i * iconSize) + iconSize/4), 
+												textSize/2);
+								}
+
+						break;
+						default:
+								printText(renderer, "This shouldnt appear", fvec2(windowPos.x + 300, windowPos.y + borderSize + (i * iconSize + iconSize/4)), textSize/2);
+						break;
+				}
+
+				for (int j = 0; j < 8; j++){
+						if (equipment[j] == item){
+								printText(renderer, "*", fvec2(windowPos.x + borderSize,
+																						windowPos.y + borderSize + (i * iconSize)), 
+																						textSize);
+								continue;
+						}
+				}
+
+				if (invIndex == i){
+						SDL_FRect iBorder = {windowPos.x + 2, windowPos.y + (i*iconSize) + 2, windowSize.x - 4, iconSize+2};
+						SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+						SDL_RenderRect(renderer, &iBorder);
+				}
+		}
+
+		if (selectedItem){
+				fvec2 selectionSize(125,100);
+				fvec2 selectionPos(windowPos.x + windowSize.x + borderSize, windowPos.y);
+				outline = {selectionPos.x -1, selectionPos.y -1, selectionSize.x + 2, selectionSize.y + 2};
+				backRect = {selectionPos.x, selectionPos.y, selectionSize.x, selectionSize.y};
+				SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+				SDL_RenderFillRect(renderer, &outline);
+				SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
+				SDL_RenderFillRect(renderer, &backRect);
+
+				ItemENTRY* curItem = &itemDict[inventory.at(invIndex).id];
+				switch(curItem->itemType){
+						case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
+						case EQUIPMENT: 			printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
+				}
+				printText(renderer, "Drop", fvec2(selectionPos.x + borderSize, selectionPos.y + borderSize + textSize), textSize);
+
+				for (int i = 0; i < 2; i++){
+						if (selIndex == i){
+								SDL_FRect iBorder = {selectionPos.x + 2, selectionPos.y + (i*textSize) + 2, selectionSize.x - 4, textSize+2};
+								SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+								SDL_RenderRect(renderer, &iBorder);
+						}
+				}
+		}
+
 
 }
 
-void Player::updateStats(){//updates the stats of the player
-	std::unordered_map<std::string, int> a=getAttributes();
-	//{{"vitality", 10}, {"strength", 8}, {"resistance", 7}, {"agility", 3}};
-	vitality=a.at("vitality");
-	maxHealth=vitality*3;
+void Player::debugUI(SDL_Renderer* renderer){
+		UI_Window w(renderer, 
+						fvec2(5, 
+								SCREENHEIGHT - 100 - 25), 
+						fvec2(250,
+								100)
+		);
+		int txtSz = 8;
+		int txtPd = 2;
 
-	strength=a.at("strength");
-	resistance=a.at("resistance");
-	agility=a.at("agility");
+		std::vector<std::pair<int,std::string>> contents = {
+				{16, 	"SSS Menu  DEBUG"},
+				{8,		"Vitality   (VIT): " + std::to_string(attributes.vitality)},
+				{8,		"Strength   (STR): " + std::to_string(attributes.strength)},
+				{8,		"Resistance (RES): " + std::to_string(attributes.resistance)},
+				{8,		"Agility    (AGI): " + std::to_string(attributes.agility)},
+				{2, ""},
+				{8, "Total Damage (DMG): " + std::to_string(getDamage())},
+				{8, "Health (HP): " + std::to_string(health) + " / " + std::to_string(maxHealth)}
+		};
 
-	SDL_Log("Player Stats");
-	SDL_Log("______________");
-	SDL_Log("Max Health: %d",maxHealth);
-	SDL_Log("Vitality: %d",vitality);
-	SDL_Log("Strength: %d",strength);
-	SDL_Log("Resistance: %d", resistance);
-	SDL_Log("Agility: %d",agility);
-
-	
-	// attackOptions["testing"]="Testing AttackOptions";
-
-}
-
-
-//Assigns the player their name, class, and attributes
-void Player::setCharacter(const std::string& name,std::string c, std::unordered_map<std::string, int> a){
-	this->name  = name;
-	playerClass = c;
-	attributes  = a;
-	updateStats();
-}
-
-//Updates the users location
-bool Player::addPos(float xa, float xb, float ya, float yb, double t){
-	pos.x = std::lerp(xa, xb, t);
-	pos.y = std::lerp(ya, yb, t);
-	
-	if (pos.x == xb && pos.y == yb){
-		tPos.x = pos.x;
-		tPos.y = pos.y;
-		return true;
-	} else {
-		//SDL_Log("%f, %f", pos.x, pos.y);
-		return false;
-	}
-}
-
-//Updates the users location across the screen and interface
-void Player::setTPos(int x, int y){
-	tPos.x = x;
-    tPos.y = y;
-
-
-	//Player is part fo Entity so it shares it's location with the entity.h
-    Entity::setPos(fvec2(static_cast<float>(x),static_cast<float>(y)));
-}
-
-fvec2 Player::getPos(){//Grabs users grid location
-	return Entity::getPos();
-}
-ivec2 Player::getTPos(){ return tPos; }//Grabs the users graphical grid location
-
-
-
-//Draws the inventory as well as the items present within it
-void Player::drawInventory(SDL_Renderer* renderer){//Inventory Creation
-
-	float borderSize = 4;
-	float textSize = 16;
-	float iconSize = 32;
-
-	fvec2 windowSize(400,iconSize * 10);
-	fvec2 windowPos(SCREENWIDTH/2 - windowSize.x/2, SCREENHEIGHT - 200 - windowSize.y);
-
-
-
-	SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
-	SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
-	SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
-	SDL_RenderFillRect(renderer, &outline);
-	SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
-	SDL_RenderFillRect(renderer, &backRect);
-
-	for (int i = 0; i < inventory.size(); i++){
-		Item item = inventory.at(i);
-		
-		itemDict[item.id].texture.render(renderer, 
-		fvec2(windowPos.x + borderSize, windowPos.y + borderSize  + (i * iconSize)),
-		ivec2(iconSize, iconSize));
-
-		std::string message = itemDict[item.id].name;
-		if (item.amount > 1)
-			message = itemDict[item.id].name + " x"+ std::to_string(item.amount);
-		
-
-
-			printText(renderer, message, 
-			fvec2(windowPos.x + borderSize + textSize + iconSize, windowPos.y + borderSize + (i * iconSize) + iconSize/4), textSize);
-	}
+		int vspace = 0;
+		for (int i = 0; i < contents.size(); i++){
+				vspace += (i > 0)? contents[i-1].first + txtPd : 0;
+				
+						printText(renderer, contents[i].second, 
+								fvec2(w.pos.x + w.pad,
+										w.pos.y + w.pad + vspace ), 
+								contents[i].first);
+		}
 
 }
 
-// void Player::drawAttackTable(SDL_Renderer* renderer){
-// 	float borderSize = 4;
-// 	float textSize = 16;
-// 	float iconSize = 32;
 
-// 	fvec2 windowSize(400,iconSize * 10);
-// 	fvec2 windowPos(SCREENWIDTH/2 - windowSize.x/2, SCREENHEIGHT - 200 - windowSize.y);
-
-
-
-// 	SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
-// 	SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
-// 	SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
-// 	SDL_RenderFillRect(renderer, &outline);
-// 	SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
-// 	SDL_RenderFillRect(renderer, &backRect);
-
-// 	//Populates table with variables from attackOptions stored in playerAttacks
-// 	for(const auto& [key, value] : attackOptions){
-// 		printText(renderer, key, fvec2(windowPos.x + borderSize + textSize + iconSize, windowPos.y + borderSize + (iconSize * 0.5) + iconSize/4), textSize);
-// 	}
-	
-// }
-
-
-
-//Draws the visuals that will appear on the front of the users screen as an overlay like healthbar
 void Player::drawUI(SDL_Renderer* renderer){
 	int textSize = 8;
 	float padding = 8;
@@ -178,5 +283,7 @@ void Player::drawUI(SDL_Renderer* renderer){
 	SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0xFF);
 	SDL_RenderFillRect(renderer, &backRect);
 
-	printText(renderer, msg, fvec2(healthBarPos.x + padding/2, healthBarPos.y + padding/2), 8);
+		printText(renderer, msg, fvec2(healthBarPos.x + padding/2, healthBarPos.y + padding/2), 8);
+
+		debugUI(renderer);
 }

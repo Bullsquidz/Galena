@@ -3,20 +3,21 @@
 
 #include "entity/entity.h"
 #include "player/player.h"
+#include "creation/characterCreation.h"
+
+#define DROPPED 1
 
 class EntityManager{
-	public:
-		void draw(SDL_Renderer* renderer, fvec2 playerPos);
-		void placeEntity(uint8_t id, fvec2 p);
-		void placeItem(uint8_t id, fvec2 p, uint8_t amount = 1);
-		Player* createPlayer(uint8_t v, uint8_t s, uint8_t r, uint8_t a, fvec2 p);
-		bool isPlayerTurn() { return playerTurn; }
-		
-			
-		void rotateTurn() { playerTurn = !playerTurn; 
-			deathCollector(); 
-			findItemToAddToInventory();
-		}
+		public:
+				void draw(SDL_Renderer* renderer, fvec2 playerPos);
+				void placeEntity(uint8_t id, fvec2 p);
+				void placeItem(uint8_t id, fvec2 p, uint8_t amount = 1, bool dropFlag = false);
+				Player* createPlayer(PlayerCreation p);
+				bool isPlayerTurn() { return playerTurn; }
+				void rotateTurn() { playerTurn = !playerTurn; 
+						deathCollector(); 
+						findItemToAddToInventory();
+				}
 
 		Player* getPlayer(){//Retrieves the player class
 			return &player;

@@ -9,11 +9,10 @@ void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
 		}
 
 		for (int i = 0; i < entityList.size(); i++){
-			Entity* entity = &entityList.at(i);
-				//EntityENTRY* entityPROP = &entityDict[entity->id];
-			entity->getEntry()->texture.render(renderer,
-			fvec2(entity->getPos().x * cellSize - playerPos.x + HALFSW - halfCS, 
-			entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));	
+				Entity* entity = &entityList.at(i);
+				entity->getEntry()->texture.render(renderer,
+								fvec2(entity->getPos().x * cellSize - playerPos.x + HALFSW - halfCS, 
+										entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));	
 
 		}
 
@@ -24,14 +23,16 @@ void EntityManager::placeEntity(uint8_t id, fvec2 p){
 	Entity e(&entityDict.at(id), p);
 	entityList.push_back(e);
 }
-void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount){
-	itemList.push_back({id,p,amount});
+void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){
+		itemList.push_back({id,p,amount, dropFlag});
 }
 
 
-Player* EntityManager::createPlayer(uint8_t v, uint8_t s, uint8_t r, uint8_t a, fvec2 p){
-	player = Player(v,s,r,a,p);
-	return &player;
+Player* EntityManager::createPlayer(PlayerCreation p){
+		
+		player = Player(p.name, p.profession, p.attributes);
+
+		return &player;
 }
 
 
@@ -110,9 +111,13 @@ void EntityManager::deathCollector(){
 }
 
 void EntityManager::findItemToAddToInventory(){
-	for (int i = 0; i < itemList.size(); i++){
-		if (itemList.at(i).pos == player.getPos() / cellSize){
+		for (int i = 0; i < itemList.size(); i++){
+				if (itemList.at(i).justDropped){
+						itemList.at(i).justDropped = false;
+						continue;
+				}
 
+				if (itemList.at(i).pos == player.getTPos()){
 
 		Item groundItem = itemList.at(i);
 		if (itemDict[groundItem.id].stack){

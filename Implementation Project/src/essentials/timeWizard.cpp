@@ -41,6 +41,8 @@ void TimeWizard::frameCap() {
         }
 
 				//IM GONNA SPIN AROUND ROUND BABY RIGHT ROUND.
-        while ((SDL_GetTicksNS() - curTime) < TARGET_FRAME_TIME_NS) {}
+        while ((SDL_GetTicksNS() - curTime) < TARGET_FRAME_TIME_NS) {
+						SDL_DelayNS(100000);
+				}
     }
 }

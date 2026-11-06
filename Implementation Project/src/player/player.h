@@ -4,13 +4,14 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
-#include <string>
+#include <complex>
+#include <istream>
 #include <vector>
 #include "item/item.h"
 #include "font/font.h"
 #include "essentials/timeWizard.h"
 #include "entity/entity.h"
-#include <unordered_map>
+#include "ui/ui.h"
 
 
 enum PLAYERACTION{
@@ -18,80 +19,106 @@ enum PLAYERACTION{
 		EXAMINE
 };
 
-//Connects the Player Class to Entity, Sharing itself with it
-class Player : public Entity{
-	public:
+enum Profession{
+		Warrior,
+		Thief,
+		Mage,
+};
 
+inline const std::string professionToString(Profession p){
+		switch (p){
+				case Warrior: return "Warrior";
+				case Thief: return "Thief";
+				case Mage: return "Mage";
+				default: 	return "Unknown";
+		}
+}
 
-
-		bool addPos(float xa, float xb, float ya, float yb, double t);
-		void setTPos(int x, int y);
-		fvec2 getPos();
-		ivec2 getTPos();
-
-		Player(uint8_t v, uint8_t s, uint8_t r, uint8_t a,fvec2 p){ 
-			vitality=(v);
-			maxHealth = 5 * vitality;
-			health = maxHealth;
-			strength=(s); 
-			resistance=(r); 
-			agility=(a);
-			setPos(p);
-
-		};
-		Player();
-		void input();
-
-
-
-		//InventoryRelated
-		void drawInventory(SDL_Renderer* renderer);
-		// void drawAttackTable(SDL_Renderer* renderer);
-		void drawUI(SDL_Renderer* renderer);
-		bool inventoryOpen() { return inInventory; }
-		// bool attackMenuOpen(){ return attackMenu; }
-		
-	
-
-		//Combat Related
-		uint8_t getDamage() const override{ return strength; }
-		std::vector<Item> inventory;
-
-		//Character related
-		//
-		
-		void setCharacter(const std::string& name, std::string c, std::unordered_map<std::string, int> a);
-		
-		std::string getName() const override{ return name; }
-		
-		const std::string getPlayerClass(){ return playerClass; }
-		
-		
-		const std::unordered_map<std::string, int> getAttributes(){ return attributes; }
-		void updateStats();
-
-		//InventoryRelated
-		//
-		void addItemToInventory(Item items);
-	private:
-
-			
-
-		//Positions
-		 ivec2 tPos;
-
-
-		//Class shit
-		std::string name = "DANI";
-		std::string playerClass = "Warrior";
-		std::unordered_map<std::string, int> attributes;
-		bool inInventory = false;
-		//bool attackMenu = false;
-		// std::unordered_map<std::string, std::string> attackOptions;
+struct Attributes{
 		uint8_t vitality = 0;
 		uint8_t strength = 0;
 		uint8_t resistance = 0;
 		uint8_t agility = 0;
+};
+
+class Player : public Entity{
+		public:
+				Player(std::string n, Profession p, Attributes a){ 
+						name = n;
+						profession = p;
+						attributes = a;
+
+						setMaxHealth();
+						health = maxHealth / 2;
+				};
+				Player();
+				void input(SDL_Event e);
+
+
+
+				//InventoryRelated
+				void drawInventory(SDL_Renderer* renderer);
+				void drawUI(SDL_Renderer* renderer);
+				void debugUI(SDL_Renderer* renderer);
+				bool inventoryOpen() { return inInventory; }
+				
+				//Movement Related 
+				std::string getName() const override { return name; }
+
+				//Combat Related
+				uint8_t getDamage() override {
+						uint8_t total = attributes.strength;
+						if (equipment[HEAD] != nullptr) 	total += itemDict[equipment[HEAD]->id].strengthDelta;
+						if (equipment[NECK] != nullptr)  	total += itemDict[equipment[NECK]->id].strengthDelta;
+						if (equipment[TORSO] != nullptr) 	total += itemDict[equipment[TORSO]->id].strengthDelta;
+						if (equipment[LEGS] != nullptr) 	total += itemDict[equipment[LEGS]->id].strengthDelta;
+						if (equipment[RING_1] != nullptr) total += itemDict[equipment[RING_1]->id].strengthDelta;
+						if (equipment[RING_2] != nullptr) total += itemDict[equipment[RING_2]->id].strengthDelta;
+
+
+
+						if (equipment[LEFT_HAND] != nullptr) 
+								total *= itemDict[equipment[LEFT_HAND]->id].healthDelta * 0.5;
+						else
+								total *= 0.5;
+						return total;
+				}
+
+				void setMaxHealth(){
+						maxHealth = 5 * attributes.vitality;
+						if (equipment[HEAD] != nullptr) maxHealth += itemDict[equipment[HEAD]->id].healthDelta;
+						if (equipment[NECK] != nullptr) maxHealth += itemDict[equipment[NECK]->id].healthDelta;
+						if (equipment[TORSO] != nullptr) maxHealth += itemDict[equipment[TORSO]->id].healthDelta;
+						if (equipment[LEGS] != nullptr) maxHealth += itemDict[equipment[LEGS]->id].healthDelta;
+						if (equipment[RING_1] != nullptr) maxHealth += itemDict[equipment[RING_1]->id].healthDelta;
+						if (equipment[RING_2] != nullptr) maxHealth += itemDict[equipment[RING_2]->id].healthDelta;
+
+						if (health > maxHealth)
+								health = maxHealth;
+				}
+
+				std::vector<Item> inventory;
+				Item* itemToDrop() { return droppingItem; }
+				void dropSaidItem() { droppingItem = nullptr; 
+						inventory.erase(inventory.begin() + droppingItemIndex); }
+
+
+		private:
+				//Class shit
+				std::string name = "DANI";
+				Profession profession;
+				Attributes attributes;
+
+
+				
+				bool inInventory = false;
+				uint8_t invIndex = 0;
+
+				Item* droppingItem = nullptr;
+				uint8_t droppingItemIndex = 0;
+
+				bool selectedItem = false;
+				uint8_t selIndex = 0;
 };
 
 
