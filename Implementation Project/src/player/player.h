@@ -4,6 +4,7 @@
 #include "essentials/HELL.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <complex>
 #include <istream>
 #include <vector>
 #include "item/item.h"
@@ -13,32 +14,35 @@
 #include <cstdint>
 #include <limits>
 
+#include "ui/ui.h"
 
-enum PLAYERACTION{
-		NONE,
-		EXAMINE
+
+enum PLAYERACTION{//Player Actions Possible
+	NONE,
+	EXAMINE
 };
 
-enum Profession{
-		Warrior,
-		Thief,
-		Mage,
+enum Profession{//Classes
+	Warrior,
+	Thief,
+	Mage,
 };
 
 inline const std::string professionToString(Profession p){
-		switch (p){
-				case Warrior: return "Warrior";
-				case Thief: return "Thief";
-				case Mage: return "Mage";
-				default: 	return "Unknown";
-		}
+	switch (p){
+		case Warrior: return "Warrior";
+		case Thief: return "Thief";
+		case Mage: return "Mage";
+		default: 	return "Unknown";
+	}
 }
 
 struct Attributes{
-		uint8_t vitality = 0;
-		uint8_t strength = 0;
-		uint8_t resistance = 0;
-		uint8_t agility = 0;
+	uint8_t vitality = 0;
+	uint8_t strength = 0;
+	uint8_t intelligence = 0;
+	uint8_t resistance = 0;
+	uint8_t agility = 0;
 };
 struct PlayerSaveData {
 		int tileX;
@@ -50,59 +54,172 @@ struct PlayerSaveData {
 		uint32_t gold = 0;
 };
 
+class EntityManager;
+
 class Player : public Entity{
 		public:
-				Player(std::string n, Profession p, Attributes a){ 
-						name = n;
-						profession = p;
-						attributes = a;
+		Player(std::string n, Profession p, Attributes a) {
+				name = n;
+				profession = p;
+				attributes = a;
 
-						maxHealth = 5 * attributes.vitality;
-						health = maxHealth;
-				};
-				Player();
-				void input(SDL_Event e);
+				// setMaxHealth() reads health, so initialize it first.
+				health = 0;
+				setMaxHealth();
+				health = maxHealth / 2;
+		}
 
+		Player();
 
+		void input(SDL_Event e);
 
-				//InventoryRelated
-				void drawInventory(SDL_Renderer* renderer);
-				void drawUI(SDL_Renderer* renderer);
-				bool inventoryOpen() { return inInventory; }
-				
-				//Movement Related 
-				std::string getName() const override { return name; }
+		// Inventory and UI
+		void drawInventory(SDL_Renderer* renderer);
+		void drawUI(SDL_Renderer* renderer);
+		void debugUI(SDL_Renderer* renderer);
 
-				//Combat Related
-				uint8_t getDamage() { return attributes.strength; }
-				std::vector<Item> inventory;
+		bool inventoryOpen() {
+				return inInventory;
+		}
 
-				uint32_t getGold() const { return gold; }
-				void addGold(uint32_t amount);
-				bool buyItem(uint8_t itemId, uint16_t price);
+		std::vector<Item> inventory;
 
-				PlayerSaveData getSaveData() const;
-				void loadSaveData(const PlayerSaveData& data);
+		Item* itemToDrop() {
+				return droppingItem;
+		}
 
-				void setCharacter(
-						const std::string& playerName,
-						Profession p,
-						Attributes a
+		void dropSaidItem() {
+				droppingItem = nullptr;
+				inventory.erase(
+						inventory.begin() + droppingItemIndex
 				);
+		}
 
-		private:
-				//Class shit
-				std::string name = "DANI";
-				Profession profession;
-				Attributes attributes;
+		// Player identity
+		std::string getName() const override {
+				return name;
+		}
 
-				//Inventory shit
-				bool inInventory = false;
-				uint8_t invIndex = 0;
+		// Combat: preserve the equipment-based calculation.
+		uint8_t getDamage() override {
+				uint8_t total = attributes.strength;
 
-				bool selectedItem = false;
-				uint8_t selIndex = 0;
-				uint32_t gold = 0;
+				if (equipment[HEAD] != -1)
+						total += itemDict[equipment[HEAD]].strengthDelta;
+
+				if (equipment[NECK] != -1)
+						total += itemDict[equipment[NECK]].strengthDelta;
+
+				if (equipment[TORSO] != -1)
+						total += itemDict[equipment[TORSO]].strengthDelta;
+
+				if (equipment[LEGS] != -1)
+						total += itemDict[equipment[LEGS]].strengthDelta;
+
+				if (equipment[RING_1] != -1)
+						total += itemDict[equipment[RING_1]].strengthDelta;
+
+				if (equipment[RING_2] != -1)
+						total += itemDict[equipment[RING_2]].strengthDelta;
+
+				if (equipment[LEFT_HAND] != -1)
+						total *=
+								itemDict[equipment[LEFT_HAND]].healthDelta * 0.5;
+				else
+						total *= 0.5;
+
+				return total;
+		}
+
+		void setMaxHealth() {
+				maxHealth = 5 * attributes.vitality;
+
+				if (equipment[HEAD] != -1)
+						maxHealth += itemDict[equipment[HEAD]].healthDelta;
+
+				if (equipment[NECK] != -1)
+						maxHealth += itemDict[equipment[NECK]].healthDelta;
+
+				if (equipment[TORSO] != -1)
+						maxHealth += itemDict[equipment[TORSO]].healthDelta;
+
+				if (equipment[LEGS] != -1)
+						maxHealth += itemDict[equipment[LEGS]].healthDelta;
+
+				if (equipment[RING_1] != -1)
+						maxHealth += itemDict[equipment[RING_1]].healthDelta;
+
+				if (equipment[RING_2] != -1)
+						maxHealth += itemDict[equipment[RING_2]].healthDelta;
+
+				if (health > maxHealth)
+						health = maxHealth;
+		}
+
+		// Currency and shopping
+		uint32_t getGold() const {
+				return gold;
+		}
+
+		void addGold(uint32_t amount);
+		bool buyItem(uint8_t itemId, uint16_t price);
+
+		// Save/load snapshots
+		PlayerSaveData getSaveData() const;
+		void loadSaveData(const PlayerSaveData& data);
+
+		void setCharacter(
+				const std::string& playerName,
+				Profession p,
+				Attributes a
+		);
+
+		// Sidearm attack
+		bool SideArmAttackUIShow = false;
+		bool SideArmAttack = false;
+		std::string SideArmAimDirection = "North";
+
+		void DrawRangedAttackUI(SDL_Renderer* renderer);
+
+		// Attribute getters
+		int getIntelligence() {
+				return attributes.intelligence;
+		}
+
+		int getResistance() {
+				return attributes.resistance;
+		}
+
+		int getAgility() {
+				return attributes.agility;
+		}
+
+		int getStrength() {
+				return attributes.strength;
+		}
+
+		int getVitality() {
+				return attributes.vitality;
+		}
+
+private:
+		// Character data
+		std::string name = "DANI";
+		Profession profession;
+		Attributes attributes;
+
+		// Inventory state
+		bool inInventory = false;
+		uint8_t invIndex = 0;
+
+		Item* droppingItem = nullptr;
+		uint8_t droppingItemIndex = 0;
+
+		bool selectedItem = false;
+		uint8_t selIndex = 0;
+
+		// Currency
+		uint32_t gold = 0;
 };
 
 #endif

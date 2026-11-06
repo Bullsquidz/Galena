@@ -11,85 +11,94 @@
 #include <vector>
 
 struct EntityENTRY{
-		std::string name;
-		Texture texture;
-		uint8_t maxHealth;
-		uint8_t damage;
-		uint8_t speed; 
+	std::string name;
+	Texture texture;
+	uint8_t maxHealth;
+	uint8_t damage;
+	uint8_t speed; 
 
-		std::vector<Item*> possibleDrops = {};
-		Item* dedicatedDrop = nullptr;
+	std::vector<Item*> possibleDrops = {};
+	Item* dedicatedDrop = nullptr;
 };
 
 class Entity{
-		public:
+	public:
 
-				Entity(EntityENTRY *e, fvec2 p = {0,0}) { 
-						entry = e; 
-						if (p.x != 0 || p.y != 0) 
-								setPos(p);
+		Entity(EntityENTRY *e, fvec2 p = {0,0}) { 
+			entry = e; 
+			if (p.x != 0 || p.y != 0) 
+				setPos(p);
 
-						health = e->maxHealth;
-						maxHealth = health;
-				}
-				Entity() : entry(nullptr) {}
-				fvec2 getPos() { return pos; }
-				void setPos(fvec2 p) { pos = curPos = nxtPos = p; }
+			health = e->maxHealth;
+			maxHealth = health;
+		}
+		Entity() : entry(nullptr) {}
+		fvec2 getPos() { return pos; }
+		fvec2 getTPos() { return fvec2(pos.x / cellSize, pos.y / cellSize);}
+		void setPos(fvec2 p) { pos = curPos = nxtPos = p; }
 
-				ivec2& 	getDir()					{ return dir; }
-				void 		setDir(ivec2 d) 	{ dir = d; }
-				
-				void setTargetPosition() {
-						nxtPos.x = pos.x + (cellSize * dir.x);
-						nxtPos.y = pos.y + (cellSize * dir.y);
-				}
-				void lerpPos(double t) {
-						pos.x = std::lerp(curPos.x, nxtPos.x, t);
-						pos.y = std::lerp(curPos.y, nxtPos.y, t);
-				
-						if (t == 1){
-								setPos(pos);
-						}
-				}
+		ivec2& getDir(){ return dir; }
+		void setDir(ivec2 d) { dir = d; }
+		
+		void setTargetPosition() {
+			nxtPos.x = pos.x + (cellSize * dir.x);
+			nxtPos.y = pos.y + (cellSize * dir.y);
+		}
+		void lerpPos(double t) {
+			pos.x = std::lerp(curPos.x, nxtPos.x, t);
+			pos.y = std::lerp(curPos.y, nxtPos.y, t);
+	
+			if (t == 1){
+				setPos(pos);
+			}
+		}
 
-				void takeDamage(uint8_t damage){
-						if (damage > health)
-								health = 0;
-						else
-								health -= damage;
+		void takeDamage(uint8_t damage){
+			if (damage > health)
+				health = 0;
+			else
+				health -= damage;
 
-				}
-				uint8_t getHealth() { return health; }
-				uint8_t getDamage() { return damage; }
-				virtual std::string getName() const {return entry->name;}
-				EntityENTRY* getEntry() { return entry; }
-				void kill() { dead = true; }
-				bool isDead() { return dead; }
-		protected:
+		}
+		uint8_t getHealth() { return health; }
+		uint8_t getMaxHealth() { return maxHealth; }
+		virtual uint8_t getDamage() { return damage; }
+		virtual std::string getName() const {return entry->name;}
+		EntityENTRY* getEntry() { return entry; }
+		void kill() { dead = true; }
+		bool isDead() { return dead; }
 
-				int health;
-				int maxHealth;
-				bool dead = false;
+		bool meleeOccured=false;
 
-				ivec2 dir;
-				fvec2 pos;
-				fvec2 curPos;
-				fvec2 nxtPos;
-		private:
-				EntityENTRY* entry = nullptr;
-				uint8_t damage = 1;
-				uint8_t resistance = 1;
+
+	protected:
+
+		int health;
+		int maxHealth;
+		bool dead = false;
+
+		ivec2 dir;
+		fvec2 pos;
+		fvec2 curPos;
+		fvec2 nxtPos;
+
+		//Inventory shit
+		int equipment[8] = {-1,-1,-1,-1,-1,-1,-1,-1};//There was a bug I found that causes the whole system to fail if a new sword was picked up of the same type as the one you already have equipped
+	private:
+		EntityENTRY* entry = nullptr;
+		uint8_t damage = 1;
+		uint8_t resistance = 1;
 };
 
 
 
 
 enum ENTITY{
-		TEST_DUMMY
+	TEST_DUMMY
 };
 
 inline std::vector<EntityENTRY> entityDict = {
-		{"Test Dummy", Texture("testDummy.png"), 15, 0, 0}
+	{"Test Dummy", Texture("testDummy.png"), 15, 0, 0}
 };
 
 class Player;

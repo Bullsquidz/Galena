@@ -12,32 +12,37 @@
 #define ANIMATED 1
 
 
-#define WATER		0
+#define WATER	0
 #define GRASS 	1
-#define PLANK		2
+#define PLANK	2
 #define PLAYER	3
 
 
 
 struct Tile{
-		std::string name;
-		std::vector<Texture> textures;
-		bool passable;
-		bool animated;
-		double frameTime = 0;
+	std::string name;
+	std::vector<Texture> textures;
+	bool passable;
+	bool animated;
+	double frameTime = 0;
 };
 
 inline std::vector<Tile> tileDict = { 
-		{"Water",	{Texture("water1.png"),
-									Texture("water2.png"),
-									Texture("water3.png"),
-									Texture("water4.png"),
-									Texture("water5.png")}, IMPASSABLE, ANIMATED, -0.25},
-		{"Grass",	{Texture("grass1.png"), 
-									Texture("grass2.png"), 
-									Texture("grass3.png")}, PASSABLE, INANIMATED},
-		{"Plank", {Texture("plank.png")}, PASSABLE, INANIMATED},
+	{"Water",	{Texture("water1.png"),
+				Texture("water2.png"),
+				Texture("water3.png"),
+				Texture("water4.png")}, IMPASSABLE, ANIMATED, .25},
 
-		{"Player",	{Texture("player.png")}, IMPASSABLE, INANIMATED},
+	{"Grass",	{Texture("grass0.png"),
+				Texture("grass1.png"),
+				Texture("grass2.png"),
+				Texture("grass3.png"),
+				Texture("grass4.png"),
+				Texture("grass5.png"),
+				Texture("grass6.png")}, PASSABLE, INANIMATED},
+
+	{"Plank", {Texture("plank.png")}, PASSABLE, INANIMATED},
+
+	{"Player",	{Texture("player.png")}, IMPASSABLE, INANIMATED},
 }; 
 #endif

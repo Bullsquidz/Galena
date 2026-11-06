@@ -13,7 +13,7 @@
 #include <vector>
 
 class Map{
-		public:
+    public:
 		static constexpr int mapSize = 41;
     void placeNPC(NPC npc);
 
@@ -40,6 +40,7 @@ class Map{
 		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
 		bool checkTileBounds(fvec2 pos, ivec2& dir);
 
+    //0 = Water, 1 = Grass, 2 = Plank, 3 = Player
 		uint8_t valueMap[mapSize][mapSize] = {
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},

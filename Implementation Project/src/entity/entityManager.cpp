@@ -1,122 +1,219 @@
 #include "entity/entityManager.h"
 
-void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
-		for (int i = 0; i < itemList.size(); i++){
-				ItemENTRY* item = &itemDict[itemList.at(i).id];
-				item->texture.render(renderer,
-								fvec2(itemList.at(i).pos.x * cellSize - playerPos.x + HALFSW - halfCS, 
-										itemList.at(i).pos.y * cellSize - playerPos.y + HALFSH - halfCS));	
-		}
+void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This function draws all entities and items on the map in accordance to the player's position
+	//fvec2 tracks the player's position and draws all entities and items relative to that position.
+	for (int i = 0; i < itemList.size(); i++){//Draws the items on the ground which were placed via game.cpp
+		ItemENTRY* item = &itemDict[itemList.at(i).id];
+		item->texture.render(renderer,
+			fvec2(itemList.at(i).pos.x * cellSize - playerPos.x + HALFSW - halfCS, 
+			itemList.at(i).pos.y * cellSize - playerPos.y + HALFSH - halfCS));	
+	}
 
-		for (int i = 0; i < entityList.size(); i++){
-				Entity* entity = &entityList.at(i);
-				entity->getEntry()->texture.render(renderer,
-								fvec2(entity->getPos().x * cellSize - playerPos.x + HALFSW - halfCS, 
-										entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));	
-
-		}
-
-		tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
-}
-
-void EntityManager::placeEntity(uint8_t id, fvec2 p){
-		Entity e(&entityDict.at(id), p);
-		entityList.push_back(e);
-}
-void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount){
-		itemList.push_back({id,p,amount});
-}
-
-
-Player* EntityManager::createPlayer(PlayerCreation p){
+	for (int i = 0; i < entityList.size(); i++){//Draws all entities on map besides the player
+		Entity* entity = &entityList.at(i);
+		entity->getEntry()->texture.render(renderer,
+			fvec2(entity->getPos().x * cellSize - playerPos.x + HALFSW - halfCS, 
+			entity->getPos().y * cellSize - playerPos.y + HALFSH - halfCS));
 		
-		player = Player(p.name, p.profession, p.attributes);
+		DrawEnemyEntityHealthBar(renderer, entity, playerPos);
+		
+	}
 
-		return &player;
+	tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
+}
+
+void EntityManager::placeEntity(uint8_t id, fvec2 p){//Places an entity on the map, just like the dummy
+	Entity e(&entityDict.at(id), p);
+	entityList.push_back(e);
+}
+void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){//Places an item on the ground, this goes with the itemList vector
+	itemList.push_back({id,p,amount, dropFlag});
+}
+
+
+Player* EntityManager::createPlayer(PlayerCreation p){//Creates the player object
+	
+	player = Player(p.name, p.profession, p.attributes);
+
+	return &player;
 }
 
 
 double t = 0;
-void EntityManager::moveEntities(){
-		if (t >= 1)
-				t = 1;
+void EntityManager::moveEntities(){//This function is control of the movement of all entities and their turn order
+	if (t >= 1)
+		t = 1;
 
-		for (int i = 0; i < entityList.size(); i++){
-				entityList.at(i).lerpPos(t);
-		}
-player.lerpPos(t);
+	for (int i = 0; i < entityList.size(); i++){
+		entityList.at(i).lerpPos(t);
+	}
+	player.lerpPos(t);
 		
-		if (t == 1){
-				rotateTurn();
-				t = 0;
-		}else
-				t += deltaTime * 5;
+	if (t == 1){
+		rotateTurn();
+		t = 0;}
+	else{
+		t += deltaTime * 5;}
+
 }
 
-Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){
-		fvec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
-		for (int i = 0; i < entityList.size(); i++){
-				if (entityList.at(i).getPos() == targetPos){
-						dir = ivec2(0,0);
-						return &entityList.at(i);
-				}
+Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){//This function checks if an entity is in the path of another entity
+	fvec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
+	for (int i = 0; i < entityList.size(); i++){
+		if (entityList.at(i).getPos() == targetPos){
+			dir = ivec2(0,0);
+			return &entityList.at(i);
 		}
-		return nullptr;
+	}
+
+	return nullptr;
 }
 
-void EntityManager::combat(Entity& entity1, Entity& entity2){
-		std::string e1 = entity1.getName();
-		std::string e2 = entity2.getName();
+void EntityManager::combat(Entity& entity1, Entity& entity2){//Melee Combat System between entities, enttiy1 attacks entity2
+	std::string e1 = entity1.getName();
+	std::string e2 = entity2.getName();
 
-		entity2.takeDamage(entity1.getDamage());
+	entity2.meleeOccured=true;//Implemented for the sake of sound
 
-		if (entity2.getHealth() <= 0){
-				SDL_Log("%s died!", e2.c_str());
-				entity2.kill();
-		}
-		
-		SDL_Log("%s strikes %s <%d>", e1.c_str(), e2.c_str(), entity2.getHealth());
+	entity2.takeDamage(entity1.getDamage());
+
+
+	if (entity2.getHealth() <= 0){
+		SDL_Log("%s died!", e2.c_str());
+		entity2.kill();
+	}
+	
+	SDL_Log("%s strikes %s <%d>", e1.c_str(), e2.c_str(), entity2.getHealth());
 }
 
-void EntityManager::deathCollector(){																			
-		std::vector<int> dead = {};
-		for(int i = 0; i < entityList.size(); i++){
-				if (entityList.at(i).isDead())
-						dead.push_back(i);
-		}
+void EntityManager::deathCollector(){//When an entity dies, this function removes them from the entity List																			
+	std::vector<int> dead = {};
+	for(int i = 0; i < entityList.size(); i++){
+		if (entityList.at(i).isDead())
+			dead.push_back(i);
+	}
 
-		for (int i = 0; i < dead.size(); i++){
-				entityList.erase(entityList.begin() + dead.at(i));
-		}
+	for (int i = 0; i < dead.size(); i++){
+		entityList.erase(entityList.begin() + dead.at(i));
+	}
 }
 
-void EntityManager::findItemToAddToInventory(){
-		for (int i = 0; i < itemList.size(); i++){
-				if (itemList.at(i).pos == player.getPos() / cellSize){
 
 
-						Item groundItem = itemList.at(i);
-						if (itemDict[groundItem.id].stack){
-								for (int j = 0; j < player.inventory.size(); j++){
-										if (player.inventory.at(j).id == groundItem.id){
-												player.inventory.at(j).amount += groundItem.amount;
-												SDL_Log("Picked up %s <Existing>", itemDict[groundItem.id].name.c_str());
-												itemList.erase(itemList.begin() + i);
-												return;
-										}
-								}
 
-						}
-						
-						player.inventory.push_back({groundItem.id, groundItem.amount});
-						SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
 
+void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage){//Draws the attack for the ranged weapon
+	fvec2 pos = playerPos;
+	//ivec2 dir goal is to 
+
+	//Attacks in the direction chosen, stretching all the way across the screen and only stopping at the first entity it hits, approaches end of screen, or obstructed by obstacle on the map
+	if (direction == "North"){
+		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches upwards vertically across the screen
+			pos.y -= 1;
+			ivec2 checkDir(0, -1);
+			Entity* targetEntity=checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				//Resetplayer position to the original position so that the player does not move when attacking
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+	else if (direction == "South"){
+		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across the screen
+			pos.y += 1;
+			ivec2 checkDir(0, 1);
+			Entity* targetEntity = checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+
+	else if (direction == "East"){
+		for (int i = 0; i < SCREENWIDTH / cellSize; i++){//Stretches right horizontally across the screen
+			pos.x += 1;
+			ivec2 checkDir(1, 0);
+			Entity* targetEntity = checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+
+	else if (direction == "West"){
+		for (int i = 0; i < SCREENWIDTH / cellSize; i++){//Stretches left horizontally across the screen
+			pos.x -= 1;
+			ivec2 checkDir(-1, 0);
+			Entity* targetEntity = checkEntityBounds(pos, checkDir);
+			if (targetEntity){
+				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
+				pos = playerPos;
+				return;
+			}
+		}
+	}
+	
+
+}
+
+void EntityManager::DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos){//Draws the health bar for an entity
+	fvec2 pos = entity->getPos();
+
+	//Calculate the position of the health bar relative to the player
+	pos.x = pos.x * cellSize - playerPos.x + HALFSW -halfCS;//
+	pos.y = pos.y * cellSize - playerPos.y + HALFSH -halfCS;
+
+	//If there is no static casted towards float, the health bar just prestos to nothingness
+
+	SDL_FRect backRect = {pos.x, pos.y - 10, static_cast<float>(cellSize), 5};
+	SDL_SetRenderDrawColor(renderer, 0,0,0,255);//Draws the black background for the healthbar
+	SDL_RenderFillRect(renderer, &backRect);
+
+	float healthPercent = (entity->getHealth()) / static_cast<float>(entity->getMaxHealth());
+											//    Entities current health/max health
+	SDL_FRect healthRect = {pos.x + 1, pos.y - 9, (static_cast<float>(cellSize) - 2) * healthPercent, 3};
+	SDL_SetRenderDrawColor(renderer, 255,0,0,255);//Sets the color of the healthbar to red
+	SDL_RenderFillRect(renderer, &healthRect);//Fills the healthbar based off of the percentage of the entity's health from healthPercent calculation
+}
+
+void EntityManager::findItemToAddToInventory(){//This function checks to see if the player is standing on top of an item
+
+	for (int i = 0; i < itemList.size(); i++){//Used to prevent the player from picking up an item they just dropped
+		if (itemList.at(i).justDropped){
+			itemList.at(i).justDropped = false;
+			continue;
+		}
+
+		if (itemList.at(i).pos == player.getTPos()){
+
+			Item groundItem = itemList.at(i);
+			if (itemDict[groundItem.id].stack){
+				for (int j = 0; j < player.inventory.size(); j++){
+					if (player.inventory.at(j).id == groundItem.id){
+						player.inventory.at(j).amount += groundItem.amount;
+						SDL_Log("Picked up %s <Existing>", itemDict[groundItem.id].name.c_str());
 						itemList.erase(itemList.begin() + i);
+						return;
+					}
 				}
 
-				//SDL_Log("%s : <%d %d>", itemDict[items->at(i).id].name.c_str(), items->at(i).pos.x, items->at(i).pos.y);
+			}
+			
+			player.inventory.push_back({groundItem.id, groundItem.amount});
+			SDL_Log("Picked up %s <NewItem>", itemDict[groundItem.id].name.c_str());
+
+			itemList.erase(itemList.begin() + i);
 		}
-		//SDL_Log("PLAYER <%d %d>\n\n\n", tPos.x / cellSize, tPos.y/ cellSize);
+
+			//SDL_Log("%s : <%d %d>", itemDict[items->at(i).id].name.c_str(), items->at(i).pos.x, items->at(i).pos.y);
+	}
+	//SDL_Log("PLAYER <%d %d>\n\n\n", tPos.x / cellSize, tPos.y/ cellSize);
 
 }
 MapSaveData EntityManager::getSaveData() const {
