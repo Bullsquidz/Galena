@@ -62,6 +62,24 @@ void Game::LOGIC(){
 
 
 
+
+
+	MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+
+
+
+	MIX_Audio* hitSound=MIX_LoadAudio(mixer,"audio/MeleeSound.mp3",false);//Sound for melee Combat
+		if (!hitSound){
+			SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		}
+
+
+
+
+
+
+
+
 	//Mob Logic is under here
 	if (entityManager.isPlayerTurn()) {
 		//made for testing
@@ -76,7 +94,35 @@ void Game::LOGIC(){
 			map.checkTileBounds(player->getPos(), player->getDir());
 			Entity* targetEntity = entityManager.checkEntityBounds(player->getPos(), player->getDir());
 			if (targetEntity){
-				entityManager.combat(*player, *targetEntity);
+				entityManager.combat(*player, *targetEntity, renderer, clock);
+				std::vector<Entity>& entityList = entityManager.getEntityList();
+				for (Entity& entity : entityList) {
+					if (&entity == targetEntity) {	
+						entity.setIsHit(true);
+
+						//Melee Sound Effect
+						MIX_Track* hitTrack = MIX_CreateTrack(mixer);
+						if (hitTrack && MIX_SetTrackAudio(hitTrack, hitSound)) {
+							SDL_PropertiesID hitProperties = SDL_CreateProperties();
+							SDL_SetNumberProperty(hitProperties, MIX_PROP_PLAY_LOOPS_NUMBER, 0);
+							if (!MIX_PlayTrack(hitTrack, hitProperties)) {
+								SDL_Log("Failed to play hit sound Because of %s", SDL_GetError());
+								MIX_DestroyTrack(hitTrack);
+							}
+							SDL_DestroyProperties(hitProperties);
+						} else {
+							SDL_Log("Failed to make Melee Sound Because of %s", SDL_GetError());
+						}
+						MIX_DestroyTrack(hitTrack);
+
+
+
+
+
+						break;
+					}
+				}
+				
 			}
 
 			player->setTargetPosition();
@@ -106,13 +152,20 @@ void Game::DRAW(){
 	player->drawUI(renderer);
 	if (player->inventoryOpen())
 		player->drawInventory(renderer);
-	if (player->attackMenuOpen())
-		player->drawAttackTable(renderer);
+	// if (player->attackMenuOpen())
+	// 	player->drawAttackTable(renderer);
 
 
 	//FPS COUNTER
 	printText(renderer, fpsCounter, fvec2(0,0), 8);
 
+	std::vector<Entity>& entities=entityManager.getEntityList();
+	for (Entity& entity : entities) {
+		if (entity.getIsHit()) {
+			entity.drawHitOnSelf(renderer, clock);
+			entity.setIsHit(false);
+		}
+	}
 	//timeWizard.frameCap();
 }
 
@@ -175,6 +228,12 @@ void Game::RUN(){
 			music_playing=true;
 		}
 
+		
+		
+
+
+
+
 		SDL_DestroyProperties(PlayingMusic);}
 
 
@@ -190,11 +249,6 @@ void Game::RUN(){
 		}	
 
 		if(gameState=="Creation" && creation.isDone()){
-			
-
-			
-	
-
 			player->setCharacter(creation.getName(),creation.getChosenClass(),creation.getChosenAttributes());
 			
 			gameState="Playing";

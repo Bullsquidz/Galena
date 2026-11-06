@@ -22,6 +22,15 @@ class Game{
 		void RUN();
 		void CLOSE();
 
+
+		MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+
+
+
+		MIX_Audio* hitSound=MIX_LoadAudio(mixer,"audio/MeleeSound.mp3",false);//Sound for melee Combat
+		
+
+
 	private:
 		SDL_Window *window = nullptr;
 		SDL_Renderer *renderer = nullptr;
@@ -40,6 +49,18 @@ class Game{
 		//GameShit
 		bool quit = false;
 		SDL_Event e;
+
+			
+
+
+
+
+
+
+
+
+
+
 };
 
 

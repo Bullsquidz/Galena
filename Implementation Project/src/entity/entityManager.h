@@ -22,16 +22,21 @@ class EntityManager{
 			return &player;
 		}
 
+		//Needed to see if the entity is being hit
+		std::vector<Entity>& getEntityList(){ return entityList; }
+		
 		void moveEntities();
 		Entity* checkEntityBounds(fvec2 pos, ivec2& dir);
 
 		//Combat Related
-		void combat(Entity& entity1, Entity& entity2);
+		void drawMeleeAttack(SDL_Renderer* renderer, fvec2 pos, double time);
+		void combat(Entity& entity1, Entity& entity2, SDL_Renderer* renderer, double timeWizard);
 		void deathCollector();
 		void findItemToAddToInventory();
 	private:
 		Player player;
 		bool playerTurn = true;
+		
 		std::vector<Entity> entityList;
 		std::vector<Item> itemList;
 };

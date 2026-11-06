@@ -16,6 +16,7 @@
 #define GRASS 	1
 #define PLANK		2
 #define PLAYER	3
+#define MELEEATTACK 4
 
 
 
@@ -36,5 +37,11 @@ inline std::vector<Tile>tileDict = {
 		{"Plank", {Texture("plank.png")}, PASSABLE, INANIMATED},
 
 		{"Player",	{Texture("player.png")}, IMPASSABLE, INANIMATED},
+		{"MeleeAttack", {Texture("MeleeHit1.png"), 
+			Texture("MeleeHit2.png"), 
+			Texture("MeleeHit3.png"), 
+			Texture("MeleeHit4.png"), 
+			Texture("MeleeHit5.png"), 
+			Texture("MeleeHit6.png")}, PASSABLE, ANIMATED, .1}
 }; 
 #endif

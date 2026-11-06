@@ -68,11 +68,26 @@ Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){
 		return nullptr;
 }
 
-void EntityManager::combat(Entity& entity1, Entity& entity2){
+void EntityManager::drawMeleeAttack(SDL_Renderer* renderer, fvec2 pos, double time){
+	uint8_t textureID = static_cast<uint64_t>(time / tileDict[3].frameTime) % tileDict[3].textures.size();
+	tileDict[3].textures[textureID].render(renderer, 
+		fvec2(pos.x * cellSize - pos.x + HALFSW - halfCS, 
+		pos.y * cellSize - pos.y + HALFSH - halfCS));//Draws the melee attack animation at the specified position
+
+
+}
+
+void EntityManager::combat(Entity& entity1, Entity& entity2,SDL_Renderer* renderer, double timeWizard){
 	std::string e1 = entity1.getName();
 	std::string e2 = entity2.getName();
 
 	entity2.takeDamage(entity1.getDamage());
+	//drawMeleeAttack(renderer, entity2.getPos(), timeWizard);//Draws the melee attack animation at the specified position of the entity being attacked
+
+	//Currently is not working, reason is unknown, but the animation is not being drawn on the screen when the player attacks an enemy entity
+	//A fix could be
+	entity2.drawHitOnSelf(renderer, timeWizard);//Draws the hit animation on the entity being attacked
+
 
 	if (entity2.getHealth() <= 0){
 		SDL_Log("%s died!", e2.c_str());

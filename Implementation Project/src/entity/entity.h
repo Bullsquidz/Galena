@@ -50,6 +50,21 @@ class Entity{
 				setPos(pos);
 			}
 		}
+	
+
+
+		//Deals with when the user takes damage from an enemy entity
+		bool getIsHit() { return isHit; }
+		void setIsHit(bool hit) { isHit = hit; }
+
+		
+		void drawHitOnSelf(SDL_Renderer* renderer, double time){
+			uint8_t textureID = static_cast<uint64_t>(time / tileDict[4].frameTime) % tileDict[4].textures.size();
+			tileDict[4].textures[textureID].render(renderer, 
+				fvec2(pos.x * cellSize - pos.x + HALFSW - halfCS, 
+				pos.y * cellSize - pos.y + HALFSH - halfCS));
+		}
+
 
 		void takeDamage(uint8_t damage){
 			if (damage > health)
@@ -70,6 +85,8 @@ class Entity{
 		int health;
 		int maxHealth;
 		bool dead = false;
+		bool isHit = false;
+
 
 		ivec2 dir;
 		fvec2 pos;
