@@ -3,6 +3,12 @@
 
 #include <SDL3/SDL.h>
 #include <string>
+
+#include <SDL3_mixer/SDL_mixer.h>
+
+
+
+
 #include "essentials/HELL.h"
 #include "essentials/timeWizard.h"
 
@@ -29,6 +35,7 @@ class Game{
 		void DRAW();
 		void RUN();
 		void CLOSE();
+		int level=0;
 
 	private:
 		SDL_Window *window = nullptr;
@@ -52,6 +59,8 @@ class Game{
 		bool quit = false;
 		SDL_Event e;
 };
+
+
 
 
 #endif

@@ -12,9 +12,9 @@
 #define ANIMATED 1
 
 
-#define WATER		0
+#define WATER	0
 #define GRASS 	1
-#define PLANK		2
+#define PLANK	2
 #define PLAYER	3
 
 

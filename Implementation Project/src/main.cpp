@@ -1,5 +1,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_mixer/SDL_mixer.h>
+
+
 
 #include "essentials/HELL.h"
 #include "game.h"
@@ -8,7 +11,7 @@ SDL_Window *window = nullptr;
 SDL_Renderer *renderer = nullptr;
 
 bool SDLInit(){
-	
+
 	if (!SDL_Init(SDL_INIT_VIDEO)){
 		SDL_Log("Cant init SDL_VIDEO : %s", SDL_GetError());
 		return false;
@@ -32,6 +35,7 @@ void SDLClose(){
 }
 
 int main(int argc, char* argv[]){
+
 
 	if (!SDLInit())
 		return 1;

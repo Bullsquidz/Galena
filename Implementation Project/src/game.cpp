@@ -16,6 +16,11 @@ bool Game::INIT(){
 	if (!initTextures(renderer))
 		return false;
 
+	if (!MIX_Init()) {
+		SDL_Log("MIX_Init failed: %s", SDL_GetError());
+		return false;
+	}
+
 	entityManager.placeItem(LESSER_RED_POTION, fvec2(12,12));
 	entityManager.placeItem(LESSER_RED_POTION, fvec2(12,13));
 	entityManager.placeItem(LESSER_GREEN_POTION, fvec2(11,27));
@@ -108,6 +113,67 @@ void Game::DRAW(){
 void Game::RUN(){
 	if (!INIT())
 			return;
+
+
+
+
+
+
+	//Audio Variables and Audio handlers
+	bool music_playing = false;//Tells uf there is music currently playing in the background or not
+	MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);//Creat the mixer device for audio stuff
+
+	if(!mixer){
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+	}
+
+	MIX_Audio* level0_BackgroundMusic=MIX_LoadAudio(mixer,"audio/IntroLevelBackgroundMusic.mp3",false);//Load Music File
+	if(!level0_BackgroundMusic){
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyMixer(mixer); // Fixed function name
+	}
+
+
+	MIX_Track* level0_track = MIX_CreateTrack(mixer);//A track is needed to play the music file
+	if(!level0_track) {
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyAudio(level0_BackgroundMusic);
+		MIX_DestroyMixer(mixer); 
+	
+
+	}
+
+
+	if(!MIX_SetTrackAudio(level0_track,level0_BackgroundMusic)){//Set the track to play the audio file/music file
+		SDL_Log("Music Didn't Work Because %s", SDL_GetError());
+		MIX_DestroyTrack(level0_track);
+		MIX_DestroyAudio(level0_BackgroundMusic);
+		MIX_DestroyMixer(mixer); 
+
+	}
+
+	if(level==0 && !music_playing){
+		SDL_PropertiesID PlayingMusic=SDL_CreateProperties();//Create a SDL Property which handles music
+
+
+		SDL_SetNumberProperty(PlayingMusic,MIX_PROP_PLAY_LOOPS_NUMBER,-1);//Set the music to play on loop 
+
+		if(!MIX_PlayTrack(level0_track,PlayingMusic)){//Play the audio track attached to the music file and to the SDL Property
+			SDL_Log("Music Didn't Work Because %s",SDL_GetError());
+			MIX_DestroyTrack(level0_track);
+			MIX_DestroyAudio(level0_BackgroundMusic);
+			MIX_DestroyMixer(mixer);
+		} else{
+			music_playing=true;
+		}
+
+		
+		
+
+
+
+
+		SDL_DestroyProperties(PlayingMusic);}
 
 	while(!quit){
 		fpsCounter = std::to_string(

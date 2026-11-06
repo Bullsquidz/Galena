@@ -6,7 +6,7 @@ Player::Player(){
 	pos.y = 0;
 }
 
-void Player::input(SDL_Event e){
+void Player::input(SDL_Event e){//Is in charge of handling player input, This goes for both movement and inventory input.
 	const bool *key = SDL_GetKeyboardState(NULL);
 	dir = ivec2(0,0);
 
@@ -211,8 +211,13 @@ void Player::drawInventory(SDL_Renderer* renderer){
 		ItemENTRY* curItem = &itemDict[inventory.at(invIndex).id];
 		switch(curItem->itemType){
 			case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
-			case EQUIPMENT: 	printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
-		}
+			case EQUIPMENT: 	
+				if (equipment[curItem->equipmentType] == &inventory.at(invIndex))
+					printText(renderer, "Unequip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize);
+				else
+					printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); 
+				break;
+			}
 		printText(renderer, "Drop", fvec2(selectionPos.x + borderSize, selectionPos.y + borderSize + textSize), textSize);
 
 		for (int i = 0; i < 2; i++){
