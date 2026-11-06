@@ -153,43 +153,43 @@ bool Game::handleNPCInput(const SDL_Event& event) {
 						return true;
 				}
 
-				if (event.type == SDL_EVENT_KEY_DOWN &&
-						!event.key.repeat) {
-						switch (event.key.key) {
-								case SDLK_ESCAPE:
-										npc->close();
-										break;
+				// if (event.type == SDL_EVENT_KEY_DOWN &&
+				// 		!event.key.repeat) {
+				// 		switch (event.key.key) {
+				// 				case SDLK_ESCAPE:
+				// 						npc->close();
+				// 						break;
 
-								case SDLK_E:
-										npc->interact();
-										break;
+				// 				case SDLK_E:
+				// 						npc->interact();
+				// 						break;
 
-								case SDLK_1:
-										npc->purchase(*player, 0);
-										break;
+				// 				case SDLK_1:
+				// 						npc->purchase(*player, 0);
+				// 						break;
 
-								case SDLK_2:
-										npc->purchase(*player, 1);
-										break;
+				// 				case SDLK_2:
+				// 						npc->purchase(*player, 1);
+				// 						break;
 
-								case SDLK_3:
-										npc->purchase(*player, 2);
-										break;
+				// 				case SDLK_3:
+				// 						npc->purchase(*player, 2);
+				// 						break;
 
-								case SDLK_4:
-										npc->purchase(*player, 3);
-										break;
+				// 				case SDLK_4:
+				// 						npc->purchase(*player, 3);
+				// 						break;
 
-								case SDLK_5:
-										npc->purchase(*player, 4);
-										break;
+				// 				case SDLK_5:
+				// 						npc->purchase(*player, 4);
+				// 						break;
 
-								default:
-										break;
-						}
+				// 				default:
+				// 						break;
+				// 		}
 				}
-				return true;
-		}
+				//return true;
+		
 
 		if (event.type == SDL_EVENT_KEY_DOWN &&
 				!event.key.repeat &&
