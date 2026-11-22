@@ -55,7 +55,7 @@ class Creation{
 		
 		void stageNAMEDraw(SDL_Renderer* renderer, double clock){//Draws the screen where the user inputs their Name
 			SDL_SetRenderDrawColor(renderer, 0,0,0,255);
-			SDL_RenderClear(renderer);
+			//SDL_RenderClear(renderer); Should Fix the Flickering
 			printText(renderer, "What is your name?", fvec2(50, 150), 16);
 
 			SDL_FRect box = { 50, 185, 400, 40 };
@@ -69,7 +69,7 @@ class Creation{
 
 			printText(renderer, shown, fvec2(58, 195), 16);
 			printText(renderer, "Press ENTER to continue", fvec2(50, 245), 8);
-			SDL_RenderPresent(renderer);
+			//SDL_RenderPresent(renderer); Should Fix the Flickering
 		}
 
 		
@@ -103,7 +103,7 @@ class Creation{
 
 		void stagePROFESSIONDraw(SDL_Renderer* renderer){//Draws the screen where the user chooses their Profession
 			SDL_SetRenderDrawColor(renderer, 0,0,0,255);
-			SDL_RenderClear(renderer);
+			//SDL_RenderClear(renderer); Should fix the flickering
 
 			printText(renderer, "Choose your class", fvec2(50, 125), 16);
 			printText(renderer, "Welcome, " + player.name, fvec2(50, 150), 8);
@@ -137,7 +137,7 @@ class Creation{
 			}
 			printText(renderer, "Click a class", fvec2(50, 440), 8);
 			
-			SDL_RenderPresent(renderer);
+			//SDL_RenderPresent(renderer); Should fix the flickering
 		}//end of stafePROFESSION
 
 		bool LOGIC(SDL_Window* window, SDL_Event e){
