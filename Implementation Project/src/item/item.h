@@ -25,6 +25,7 @@ struct Item{//What makes up an item
 	fvec2 pos;
 	uint8_t amount = 1;
 	bool justDropped = false; //This is so you dont pick shit up you just dropped lol.
+  bool equipped = false;
 };
 
 struct ItemENTRY{//How an item is defined in the dictionary

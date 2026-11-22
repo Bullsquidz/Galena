@@ -23,7 +23,7 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 		}
 	}
 
-	if(!inInventory && SideArmAttackUIShow == true){//This is where the display and attack is happening
+	if(!inInventory && SideArmAttackUIShow == true){
 		if (key[SDL_SCANCODE_ESCAPE]){
 			SideArmAttackUIShow = false;
 		}
@@ -63,7 +63,7 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 						selIndex++;
 				}
 
-				if (e.key.key == SDLK_RETURN){//If the player presses enter, then the selected item is used or dropped
+				if (e.key.key == SDLK_RETURN){
 					Item* curItem = &inventory.at(invIndex);
 					ItemENTRY* curItemEntry = &itemDict[curItem->id];
 					if (selIndex == 1){
@@ -74,49 +74,47 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 						invIndex = 0;
 						selectedItem = false;
 						droppingItem = curItem;
+						if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped)
+								equipment[curItemEntry->equipmentType] = -1;
+						curItem->equipped = false;
 						droppingItemIndex = invIndex;
 						inInventory = false;
+						
 						return;
 					}
 					switch(curItemEntry->itemType){
 						case CONSUMABLE: 
-							if (selIndex == 0){//
+							if (selIndex == 0){
 							health += curItemEntry->healthDelta;
 
 							if (health > maxHealth)
 								health = maxHealth;
 
-							curItem->amount--;//If the item is used, then reduce the amount of the item by 1
-							if (curItem->amount <= 0)//If the item is used up, then remove it from the inventory
-								
-
-								inventory.erase(inventory.begin() + invIndex);//buggy
-								
+							curItem->amount--;
+							if (curItem->amount <= 0)
+								inventory.erase(inventory.begin() + invIndex);
 							}
 							break;
 						case EQUIPMENT: 
 							if (selIndex == 0){//Already equipped, then unequip
-								if (equipment[curItemEntry->equipmentType] == invIndex){
+								if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped){
 									equipment[curItemEntry->equipmentType] = -1;
-									setMaxHealth();
 								}
 								else{//Note equipped so equip it
-									equipment[curItemEntry->equipmentType] = invIndex;
-									setMaxHealth();
+									equipment[curItemEntry->equipmentType] = curItem->id;
+									curItem->equipped = true;
 								}
+								setMaxHealth();
 							}
 							break;
 					}
-
 				}
-
-			}
-			else{
+			} else {
 				selIndex = 0;
 				if (e.key.key == SDLK_W){
 					if (invIndex == 0)
 						invIndex = inventory.size()-1;
-					else 
+					else
 						invIndex--;
 				}
 				else if (e.key.key == SDLK_S){
@@ -125,6 +123,10 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					else 
 						invIndex++;
 				}
+
+				//if (e.key.key == SDLK_TILDE){
+				//		if ()
+				//}
 			}
 
 			if (e.key.key == SDLK_RETURN)
@@ -171,6 +173,7 @@ void Player::DrawRangedAttackUI(SDL_Renderer* renderer){//Draws the UI for the r
 	SDL_RenderFillRect(renderer, &rect);
 	
 }
+
 
 void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the player
 
@@ -245,7 +248,7 @@ void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the 
 		}
 
 		for (int j = 0; j < 8; j++){
-			if (equipment[j] == i){
+			if (equipment[j] == item->id && item->equipped){
 				printText(renderer, "*", fvec2(windowPos.x + borderSize,windowPos.y + borderSize + (i * iconSize)), textSize);
 				continue;
 			}

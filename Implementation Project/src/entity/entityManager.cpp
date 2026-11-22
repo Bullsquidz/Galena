@@ -19,6 +19,18 @@ void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This functio
 		
 	}
 
+	// For the container class
+		for (Container& c : containerList){
+        	if (c.isLooted())
+            	continue;
+
+        	ivec2 tp = c.getTilePos();
+       		fvec2 screenPos(tp.x * cellSize - playerPos.x + HALFSW - halfCS,
+                        tp.y * cellSize - playerPos.y + HALFSH - halfCS);
+        	c.draw(renderer, screenPos);
+    	}
+
+
 	tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
 }
 
@@ -30,7 +42,27 @@ void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag
 	itemList.push_back({id,p,amount, dropFlag});
 }
 
+// Places the container 
+void EntityManager::placeContainer(uint8_t type, ivec2 cellPos){
+    containerList.emplace_back(type, cellPos);
+}
+// Checks if it has been bumped into comtainer
+Container* EntityManager::checkContainerBounds(fvec2 pos, ivec2& dir){
+    fvec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
 
+    for (Container& c : containerList){
+        if (c.isLooted())
+            continue;
+
+        ivec2 tp = c.getTilePos();
+        if (static_cast<int>(targetPos.x) == tp.x &&
+            static_cast<int>(targetPos.y) == tp.y){
+            dir = ivec2(0, 0);      // block movement (like an impassable tile)
+            return &c;
+        }
+    }
+    return nullptr;
+}
 Player* EntityManager::createPlayer(PlayerCreation p){//Creates the player object
 	
 	player = Player(p.name, p.profession, p.attributes);
@@ -100,8 +132,6 @@ void EntityManager::deathCollector(){//When an entity dies, this function remove
 
 
 
-
-
 void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage){//Draws the attack for the ranged weapon
 	fvec2 pos = playerPos;
 	//ivec2 dir goal is to 
@@ -161,6 +191,7 @@ void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string d
 	
 
 }
+
 
 void EntityManager::DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos){//Draws the health bar for an entity
 	fvec2 pos = entity->getPos();

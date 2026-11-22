@@ -41,6 +41,8 @@ bool Game::INIT(){
 	entityManager.placeItem(GREATER_GREEN_POTION,	fvec2(22,28));
 	entityManager.placeItem(GREATER_BLUE_POTION,	fvec2(23,29));
 
+	entityManager.placeContainer(CHEST_SMALL, ivec2(16, 15));
+	
 	entityManager.placeEntity(TEST_DUMMY, fvec2(30,18));
 	entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
 	entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
@@ -57,8 +59,9 @@ void Game::LOGIC(){
 		if (player->SideArmAttack){
 			player->SideArmAttack=false;
 			player->SideArmAttackUIShow=false;
-			entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
+      entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
 			entityManager.rotateTurn();
+
 		}
 		else{
 			if (player->getDir().x != 0 || player->getDir().y != 0) {
@@ -67,6 +70,11 @@ void Game::LOGIC(){
 				if (targetEntity){
 					entityManager.combat(*player, *targetEntity);
 				}
+					// Loots a chest if we bump into one
+            Container* targetContainer = entityManager.checkContainerBounds(player->getPos(), player->getDir());
+            if (targetContainer){
+                targetContainer->loot(player->inventory);
+            }
 
 				player->setTargetPosition();
 				entityManager.rotateTurn();
