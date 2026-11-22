@@ -67,6 +67,15 @@ class Entity{
 
 		bool meleeOccured=false;
 
+		//PATHFINDING shit
+		bool isSawPlayer() { return sawPlayer;}
+		void seenPlayer() { sawPlayer = true;}
+		void setPATHTargetPosition(fvec2 p) { nxtPos = p; }
+		void stepTile(ivec2 d){
+				curPos = pos;
+				nxtPos = d;//fvec2(pos.x + d.x, pos.y + d.y);
+				//dir = d;
+		}
 
 	protected:
 
@@ -83,9 +92,15 @@ class Entity{
 		//Item equipment[8] = {NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL};
 		int equipment[8] = {-1,-1,-1,-1,-1,-1,-1,-1};//There was a bug I found that causes the whole system to fail if a new sword was picked up of the same type as the one you already have equipped
 	private:
+		bool sawPlayer = false;
 		EntityENTRY* entry = nullptr;
 		uint8_t damage = 1;
 		uint8_t resistance = 1;
+
+
+
+
+
 };
 
 

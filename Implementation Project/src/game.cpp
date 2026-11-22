@@ -60,7 +60,7 @@ void Game::LOGIC(){
 			player->SideArmAttack=false;
 			player->SideArmAttackUIShow=false;
       entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
-			entityManager.rotateTurn();
+			entityManager.rotateTurn(&map);
 
 		}
 		else{
@@ -77,7 +77,7 @@ void Game::LOGIC(){
             }
 
 				player->setTargetPosition();
-				entityManager.rotateTurn();
+				entityManager.rotateTurn(&map);
 			}
 
 			else if (Item* ITD = player->itemToDrop(); ITD != nullptr){
@@ -87,7 +87,6 @@ void Game::LOGIC(){
 		}
 
 	} 
-	
 	else {
 		entityManager.moveEntities();
 	}

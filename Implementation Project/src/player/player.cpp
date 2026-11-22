@@ -67,17 +67,19 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					Item* curItem = &inventory.at(invIndex);
 					ItemENTRY* curItemEntry = &itemDict[curItem->id];
 					if (selIndex == 1){
+							droppingItemIndex = invIndex;
+						droppingItem = curItem;
 						if (curItemEntry->equipmentType != -1)
 							if (equipment[curItemEntry->equipmentType] == invIndex)
 								equipment[curItemEntry->equipmentType] = -1;
 
+
+
 						invIndex = 0;
 						selectedItem = false;
-						droppingItem = curItem;
 						if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped)
 								equipment[curItemEntry->equipmentType] = -1;
 						curItem->equipped = false;
-						droppingItemIndex = invIndex;
 						inInventory = false;
 						
 						return;

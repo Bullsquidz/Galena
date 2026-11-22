@@ -1,6 +1,8 @@
 #include "entity/entityManager.h"
+#include "map/map.h"
 
-void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This function draws all entities and items on the map in accordance to the player's position
+void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
+		//This function draws all entities and items on the map in accordance to the player's position
 	//fvec2 tracks the player's position and draws all entities and items relative to that position.
 	for (int i = 0; i < itemList.size(); i++){//Draws the items on the ground which were placed via game.cpp
 		ItemENTRY* item = &itemDict[itemList.at(i).id];
@@ -38,7 +40,8 @@ void EntityManager::placeEntity(uint8_t id, fvec2 p){//Places an entity on the m
 	Entity e(&entityDict.at(id), p);
 	entityList.push_back(e);
 }
-void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){//Places an item on the ground, this goes with the itemList vector
+void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){
+				//Places an item on the ground, this goes with the itemList vector
 	itemList.push_back({id,p,amount, dropFlag});
 }
 
@@ -87,6 +90,33 @@ void EntityManager::moveEntities(){//This function is control of the movement of
 	else{
 		t += deltaTime * 5;}
 
+}
+
+void EntityManager::rotateTurn(Map* map){
+		playerTurn = !playerTurn; 
+		
+		if (!playerTurn){//IF ITS NOW ENEMY TURN. TRY TO MAKE MOVE
+				//So Its currently pretty bugged, Unsure why they dont simply follow the path given but yk. Its just gonna be commented out for the time being. I also accidentally been working on the main
+				//branch, so i kinda need to since its a game breaking bug rn.
+				/*
+				if (map == nullptr){
+						SDL_Log("Enemy turn and no map is given. WTF? go fix me!");
+						return;
+				}
+
+				for(int i = 0; i < entityList.size(); i++){
+						if (auto path = FINDPATH(*map, entityList.at(i).getPos(), player.getTPos()); !path.empty()){
+								SDL_Log("Not empty!");
+								fvec2 targetPos = path[1];
+								entityList.at(i).setPATHTargetPosition(targetPos);
+						}
+				}
+
+				*/		
+		}
+
+		deathCollector(); 
+		findItemToAddToInventory();
 }
 
 Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){//This function checks if an entity is in the path of another entity
@@ -151,7 +181,7 @@ void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string d
 		}
 	}
 	else if (direction == "South"){
-		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across the screen
+		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across thescreen
 			pos.y += 1;
 			ivec2 checkDir(0, 1);
 			Entity* targetEntity = checkEntityBounds(pos, checkDir);
