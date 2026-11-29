@@ -67,21 +67,29 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					Item* curItem = &inventory.at(invIndex);
 					ItemENTRY* curItemEntry = &itemDict[curItem->id];
 					if (selIndex == 1){
-						if (curItemEntry->equipmentType != -1)
-							if (equipment[curItemEntry->equipmentType] == invIndex)
-								equipment[curItemEntry->equipmentType] = -1;
+					droppingItemIndex=invIndex;//Get the index of the item to drop
 
-						invIndex = 0;
-						selectedItem = false;
-						droppingItem = curItem;
-						if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped)
-								equipment[curItemEntry->equipmentType] = -1;
-						curItem->equipped = false;
-						droppingItemIndex = invIndex;
-						inInventory = false;
-						
-						return;
-					}
+					droppingItem=*curItem;//Grabbing the item to drop and saving it
+
+					//Unequip if necessary as the user might have the item equipped
+					if (curItemEntry->equipmentType >= 0 &&
+						equipment[curItemEntry->equipmentType] == curItem->id &&
+						curItem->equipped){
+
+						equipment[curItemEntry->equipmentType] = -1;
+						}
+					
+					curItem->equipped=false;//Unequip the item if it was equipped
+
+					selectedItem=false;//reseting the selected item state
+					dropPending=true;//setting the drop to occur
+
+					invIndex = 0;
+					inInventory = false;//Closing the inventory as action has finished occuring
+
+					return;
+				}
+					
 					switch(curItemEntry->itemType){
 						case CONSUMABLE: 
 							if (selIndex == 0){

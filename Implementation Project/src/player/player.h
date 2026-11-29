@@ -102,10 +102,28 @@ class Player : public Entity{
 		}
 
 		std::vector<Item> inventory;
-		Item* itemToDrop() { return droppingItem; }
+		Item* itemToDrop() { 
+			return dropPending ? &droppingItem : nullptr;//needed to return a pointer to the item to drop
+		 }
+
 		void dropSaidItem() { 
-			droppingItem = nullptr; 
-			inventory.erase(inventory.begin() + droppingItemIndex); }
+			 if (!dropPending)
+				return;
+
+			//goes to the dropped item index and erases it specifically
+			if (droppingItemIndex < inventory.size()) {
+				inventory.erase(inventory.begin() + droppingItemIndex);
+			}
+
+			dropPending = false;
+		
+		}
+
+
+		//Needed for item drop fix
+		Item droppingItem{};
+		std::size_t droppingItemIndex = 0;
+		bool dropPending = false;
 		
 
 		//SideArm Attack Related datamembers and functions
@@ -139,8 +157,7 @@ class Player : public Entity{
 		bool inInventory = false;
 		uint8_t invIndex = 0;
 
-		Item* droppingItem = nullptr;
-		uint8_t droppingItemIndex = 0;
+		
 
 		bool selectedItem = false;
 		uint8_t selIndex = 0;
