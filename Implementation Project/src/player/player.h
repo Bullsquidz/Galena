@@ -129,7 +129,26 @@ class Player : public Entity{
 			return total;
 		}
 
-		void setMaxHealth() {
+		int getLeftHandWeapon(){
+			return equipment[LEFT_HAND];
+		}
+		int getRightHandWeapon() {
+			return equipment[RIGHT_HAND];
+		}
+
+		int getLeftHandDamage(){//For the melee attack section
+			return itemDict[equipment[LEFT_HAND]].healthDelta;
+		}
+
+		int getRightHandDamage(){//For the ranged attack section
+			return itemDict[equipment[RIGHT_HAND]].healthDelta;
+		}
+
+
+	
+
+
+		void setMaxHealth(){
 			maxHealth = 5 * attributes.vitality;
 
 			if (equipment[HEAD] != -1)
@@ -158,6 +177,30 @@ class Player : public Entity{
 		uint32_t getGold() const {
 			return gold;
 		}
+		std::vector<Item> inventory;
+		Item* itemToDrop() { 
+			return dropPending ? &droppingItem : nullptr;//needed to return a pointer to the item to drop
+		 }
+
+		void dropSaidItem() { 
+			 if (!dropPending)
+				return;
+
+			//goes to the dropped item index and erases it specifically
+			if (droppingItemIndex < inventory.size()) {
+				inventory.erase(inventory.begin() + droppingItemIndex);
+			}
+
+			dropPending = false;
+		
+		}
+
+
+		//Needed for item drop fix
+		Item droppingItem{};
+		std::size_t droppingItemIndex = 0;
+		bool dropPending = false;
+		
 
 		void addGold(uint32_t amount);
 		bool buyItem(uint8_t itemId, uint16_t price);
@@ -206,9 +249,7 @@ private:
 	Profession profession;
 	Attributes attributes;
 
-	// Inventory state
-	bool inInventory = false;
-	uint8_t invIndex = 0;
+		
 
 	Item* droppingItem = nullptr;
 	uint8_t droppingItemIndex = 0;

@@ -67,23 +67,29 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 					Item* curItem = &inventory.at(invIndex);
 					ItemENTRY* curItemEntry = &itemDict[curItem->id];
 					if (selIndex == 1){
-							droppingItemIndex = invIndex;
-						droppingItem = curItem;
-						if (curItemEntry->equipmentType != -1)
-							if (equipment[curItemEntry->equipmentType] == invIndex)
-								equipment[curItemEntry->equipmentType] = -1;
+					droppingItemIndex=invIndex;//Get the index of the item to drop
 
+					droppingItem=*curItem;//Grabbing the item to drop and saving it
 
+					//Unequip if necessary as the user might have the item equipped
+					if (curItemEntry->equipmentType >= 0 &&
+						equipment[curItemEntry->equipmentType] == curItem->id &&
+						curItem->equipped){
 
-						invIndex = 0;
-						selectedItem = false;
-						if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped)
-								equipment[curItemEntry->equipmentType] = -1;
-						curItem->equipped = false;
-						inInventory = false;
-						
-						return;
-					}
+						equipment[curItemEntry->equipmentType] = -1;
+						}
+					
+					curItem->equipped=false;//Unequip the item if it was equipped
+
+					selectedItem=false;//reseting the selected item state
+					dropPending=true;//setting the drop to occur
+
+					invIndex = 0;
+					inInventory = false;//Closing the inventory as action has finished occuring
+
+					return;
+				}
+					
 					switch(curItemEntry->itemType){
 						case CONSUMABLE: 
 							if (selIndex == 0){
@@ -101,8 +107,15 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 							if (selIndex == 0){//Already equipped, then unequip
 								if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped){
 									equipment[curItemEntry->equipmentType] = -1;
+									curItem->equipped = false;
 								}
 								else{//Note equipped so equip it
+									for(Item&item : inventory){//Unequip any other item of the same type
+										if (item.id ==equipment[curItemEntry->equipmentType]){
+											item.equipped = false;
+										}
+									}
+
 									equipment[curItemEntry->equipmentType] = curItem->id;
 									curItem->equipped = true;
 								}
@@ -144,37 +157,51 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 }
 
-void Player::DrawRangedAttackUI(SDL_Renderer* renderer){//Draws the UI for the ranged attack
 
-	//Goal draw a high opacity rectangle in the direction the attack is going to take place
-	SDL_SetRenderDrawColor(renderer, 0,0,255,150);//Parameters are for (R,G,B,A) respectively with A being the opacity of the rectangle
-	//rectangle is drawn beginning for the center of the player and extends to the edge of the screen in the direction of the attack
-	fvec2 playerCenter = getPos();
-	fvec2 rectPos = playerCenter;
-	//Should start from the center of the player to the edge of the screen to if North or South ScreenHeight, if East or West ScreenWidth
-	fvec2 rectSize;
-	
-	if (SideArmAimDirection == "North"){
-		rectSize = fvec2(32, playerCenter.y);
-		rectPos = fvec2(playerCenter.x, 0);
-	}
-	else if (SideArmAimDirection == "South"){
-		rectSize = fvec2(32, SCREENHEIGHT - playerCenter.y);
-		rectPos = fvec2(playerCenter.x, playerCenter.y);
-	}
-	else if (SideArmAimDirection == "East"){
-		rectSize = fvec2(SCREENWIDTH-playerCenter.x, 32);
-		rectPos = fvec2(playerCenter.x, playerCenter.y - 16);
-	}
-	else if (SideArmAimDirection == "West"){
-		rectSize = fvec2(playerCenter.x, 32);
-		rectPos = fvec2(0, playerCenter.y);
-	}
+void Player::DrawRangedAttackUI(SDL_Renderer* renderer){
 
-	SDL_FRect rect = {rectPos.x, rectPos.y, rectSize.x, rectSize.y};
-	SDL_RenderFillRect(renderer, &rect);
+    //The camera keeps the player centered on the screen.
+    //Therefore, use screen coordinates instead of getPos().
+    fvec2 playerCenter(HALFSW, HALFSH);
+
+    fvec2 rectPos;
+    fvec2 rectSize;
+
+    //Width and height of the aiming indicator
+    float aimThickness = cellSize;
+
+    if (SideArmAimDirection == "North"){
+        rectPos = fvec2(playerCenter.x - halfCS,0);
+        rectSize = fvec2( aimThickness,playerCenter.y);
+    }
+
+    else if (SideArmAimDirection == "South"){
+        rectPos = fvec2(playerCenter.x - halfCS,playerCenter.y);
+        rectSize = fvec2(aimThickness,SCREENHEIGHT - playerCenter.y);
+    }
+
+    else if (SideArmAimDirection == "East"){
+        rectPos = fvec2(playerCenter.x,playerCenter.y - halfCS);
+        rectSize = fvec2(SCREENWIDTH - playerCenter.x,aimThickness);
+    }
+
+    else if (SideArmAimDirection == "West"){
+        rectPos = fvec2(0,playerCenter.y - halfCS);
+        rectSize = fvec2(playerCenter.x,aimThickness);
+    }
+
+    SDL_FRect rect = {
+        rectPos.x,
+        rectPos.y,
+        rectSize.x,
+        rectSize.y
+    };
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);//Adds Opacity to the rectangle aimed area
 	
+    SDL_SetRenderDrawColor(renderer, 0, 0, 255, 150);
+    SDL_RenderFillRect(renderer, &rect);
 }
+
 
 
 void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the player
@@ -277,7 +304,7 @@ void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the 
 		switch(curItem->itemType){//Draws the text for the selected item such as for consuming, equiping, and or dropping an item.
 			case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
 			case EQUIPMENT: 	
-				if (equipment[curItem->equipmentType] == invIndex)
+				if (equipment[curItem->equipmentType] == inventory.at(invIndex).id)
 					printText(renderer, "Unequip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize);
 				else
 					printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); 

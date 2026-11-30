@@ -163,61 +163,99 @@ void EntityManager::deathCollector(){//When an entity dies, this function remove
 
 
 void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage){//Draws the attack for the ranged weapon
-	fvec2 pos = playerPos;
-	//ivec2 dir goal is to 
+	//Player position is in pixels.
+    //Entity positions are stored in tile coordinates.
+    float playerTileX = playerPos.x/cellSize;
+    float playerTileY = playerPos.y/cellSize;
 
-	//Attacks in the direction chosen, stretching all the way across the screen and only stopping at the first entity it hits, approaches end of screen, or obstructed by obstacle on the map
-	if (direction == "North"){
-		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches upwards vertically across the screen
-			pos.y -= 1;
-			ivec2 checkDir(0, -1);
-			Entity* targetEntity=checkEntityBounds(pos, checkDir);
-			if (targetEntity){
-				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
-				//Resetplayer position to the original position so that the player does not move when attacking
-				pos = playerPos;
-				return;
-			}
-		}
-	}
-	else if (direction == "South"){
-		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across thescreen
-			pos.y += 1;
-			ivec2 checkDir(0, 1);
-			Entity* targetEntity = checkEntityBounds(pos, checkDir);
-			if (targetEntity){
-				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
-				pos = playerPos;
-				return;
-			}
-		}
-	}
+    Entity* closestEnemy=nullptr;
+    float closestDistance=INFINITY;//INFINITY is used find the in the direction, dir, chosen by player
 
-	else if (direction == "East"){
-		for (int i = 0; i < SCREENWIDTH / cellSize; i++){//Stretches right horizontally across the screen
-			pos.x += 1;
-			ivec2 checkDir(1, 0);
-			Entity* targetEntity = checkEntityBounds(pos, checkDir);
-			if (targetEntity){
-				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
-				pos = playerPos;
-				return;
-			}
-		}
-	}
+    //Maximum attack distance based upon the UI's rectangle
+    float maxRange=0;
 
-	else if (direction == "West"){
-		for (int i = 0; i < SCREENWIDTH / cellSize; i++){//Stretches left horizontally across the screen
-			pos.x -= 1;
-			ivec2 checkDir(-1, 0);
-			Entity* targetEntity = checkEntityBounds(pos, checkDir);
-			if (targetEntity){
-				targetEntity->takeDamage(damage);//Damage is dealt approximate to the sidearm weapon and stats attatched to it
-				pos = playerPos;
-				return;
-			}
-		}
-	}
+    if (direction == "North" || direction == "South")
+        maxRange = HALFSH / cellSize;//half of Screen Height divided by cell size
+    else if (direction == "East" || direction == "West")
+        maxRange = HALFSW / cellSize;//Half of Screen Width divided by cell size
+    else
+        return;
+
+    //Loop through all entities on the map to fidn the closest enemy
+    for (Entity& entity:entityList){
+
+        if (entity.isDead())//Ignore dead entities
+            continue;
+
+        fvec2 enemyPos = entity.getPos();//Grabs the position of the entity
+
+        float distance = -1;//Set the distance to -1 by default
+
+        //Check above the player
+        if (direction == "North"){
+			//evaluates if the enemy is in the same column as the player
+            if (std::round(enemyPos.x) != std::round(playerTileX))
+                continue;
+            distance = playerTileY - enemyPos.y;
+        }
+
+        //Check below the player
+        else if (direction == "South"){
+			//evaluates if the enemy is in the same column as the player
+            if (std::round(enemyPos.x) != std::round(playerTileX))
+                continue;
+            distance = enemyPos.y - playerTileY;
+        }
+
+        //Check to the right of the player
+        else if (direction == "East"){
+			//evaluates if the enemy is in the same row as the player
+            if (std::round(enemyPos.y) != std::round(playerTileY))
+                continue;
+            distance = enemyPos.x - playerTileX;
+        }
+
+        //Check to the left of the player
+        else if (direction == "West"){
+			//evaluates if the enemy is in the same row as the player
+            if (std::round(enemyPos.y) != std::round(playerTileY))
+                continue;
+            distance = playerTileX - enemyPos.x;
+        }
+
+        //Ignore the outside of the attacks range
+        if (distance <= 0 || distance > maxRange)
+            continue;
+
+        //sets the closest enemy to the one that is closest to the player
+        if (distance<closestDistance){
+            closestDistance = distance;
+            closestEnemy = &entity;
+        }
+    }
+
+    // Only damage the closest enemy
+    if (closestEnemy != nullptr){
+
+        closestEnemy->takeDamage(damage);
+
+        SDL_Log(
+            "%s hit %s! Remaining Health: %d",//Tells terminal that the player has been hit
+            player.getName().c_str(),
+            closestEnemy->getName().c_str(),
+            closestEnemy->getHealth()
+        );
+
+        // Kill the enemy if its health reaches zero
+        if (closestEnemy->getHealth() <= 0){
+            closestEnemy->kill();
+
+            SDL_Log(
+                "%s has been defeated!",//Tells the terminal that the enemy has been killed
+                closestEnemy->getName().c_str()
+            );
+        }
+    }
 	
 
 }
