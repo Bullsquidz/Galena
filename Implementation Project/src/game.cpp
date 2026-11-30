@@ -56,9 +56,9 @@ bool Game::INIT(){
 				}
 		);
 
-		merchant.addItemForSale(RED_POTION, 10);
-		merchant.addItemForSale(GREEN_POTION, 15);
-		merchant.addItemForSale(BLUE_POTION, 20);
+		merchant.addItemForSale(LESSER_RED_POTION, 10);
+		merchant.addItemForSale(LESSER_GREEN_POTION, 15);
+		merchant.addItemForSale(LESSER_BLUE_POTION, 20);
 		merchant.addItemForSale(SWORD, 50);
 
 		map.placeNPC(std::move(merchant));
@@ -247,11 +247,11 @@ void Game::RUN(){
 										player->setPos(fvec2(15*cellSize, 15*cellSize));
 										player->addGold(100);
 										//To change which floor is loaded uncomment this function can change filename too
-										// if (!loadFloor("floor01.txt")) {
-										// 		SDL_Log("Failed to load the first floor.");
-										// 		quit = true;
-										// 		break;
-										// }
+										 if (!loadFloor("floor01.txt")) {
+										 		SDL_Log("Failed to load the first floor.");
+										 		quit = true;
+										 		break;
+										 }
 										gameState = GAME;
 								}
 								break;
@@ -260,12 +260,7 @@ void Game::RUN(){
 							continue;
 						player->input(e);
 				}
-				break;
-			}
-			player->input(e);//Player input is only being processed when the game is in the GAME state, so input is off when in the CREATIOn state
-		}
-
-		LOGIC();
+				LOGIC();
 
 		//Sound Effects for Melee Attacks
 		for (Entity& entity : entityManager.entityList) {
@@ -279,13 +274,13 @@ void Game::RUN(){
 				MIX_PlayTrack(meleeSound_track, MeleeSoundProperties);
 			}
 		}
-
 		DRAW();
 	}
 
 
 	CLOSE();//Closes the game and cleans up memory from textures  
 }
+
 bool Game::handleNPCInput(const SDL_Event& event) {
 		if (gameState != GAME || player == nullptr)
 				return false;
