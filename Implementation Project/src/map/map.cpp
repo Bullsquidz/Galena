@@ -84,6 +84,7 @@ void Map::draw(SDL_Renderer* renderer, fvec2 pos, float time){
 			tile->textures[textureID].render(renderer, 
 				fvec2(x * cellSize - pos.x + HALFSW - halfCS, 
 					  y * cellSize - pos.y + HALFSH - halfCS));
+				}
 		}
 		drawNPCs(renderer, pos);
 }
@@ -284,4 +285,3 @@ bool Map::loadFromFile(const std::string& filename) {
 
 		return true;
 }
-

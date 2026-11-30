@@ -247,11 +247,11 @@ void Game::RUN(){
 										player->setPos(fvec2(15*cellSize, 15*cellSize));
 										player->addGold(100);
 										//To change which floor is loaded uncomment this function can change filename too
-										 if (!loadFloor("floor01.txt")) {
-										 		SDL_Log("Failed to load the first floor.");
-										 		quit = true;
-										 		break;
-										 }
+										//  if (!loadFloor("floor01.txt")) {
+										//  		SDL_Log("Failed to load the first floor.");
+										//  		quit = true;
+										//  		break;
+										//  }
 										gameState = GAME;
 								}
 								break;

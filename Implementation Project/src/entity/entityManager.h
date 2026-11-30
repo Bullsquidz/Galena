@@ -44,7 +44,6 @@ class EntityManager{
 		private:
 				Player player;
 				bool playerTurn = true;
-				std::vector<Entity> entityList;
 				std::vector<Item> itemList;
 #define DROPPED 1
 };
