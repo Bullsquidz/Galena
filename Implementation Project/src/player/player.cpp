@@ -212,7 +212,7 @@ void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the 
 	float iconSize = 32;
 
 	fvec2 windowSize(400,iconSize * 10);
-	fvec2 windowPos(SCREENWIDTH / 2 - windowSize.x / 2, SCREENHEIGHT - 200 - windowSize.y);
+	fvec2 windowPos(SCREENWIDTH / 2 - windowSize.x / 2, SCREENHEIGHT/2 - windowSize.y / 2);
 
 	SDL_FRect outline = 	{windowPos.x - 1, windowPos.y - 1, windowSize.x + 2, windowSize.y + 2};
 	SDL_FRect backRect = 	{windowPos.x, windowPos.y, windowSize.x, windowSize.y};
@@ -304,10 +304,12 @@ void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the 
 		switch(curItem->itemType){//Draws the text for the selected item such as for consuming, equiping, and or dropping an item.
 			case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
 			case EQUIPMENT: 	
-				if (equipment[curItem->equipmentType] == inventory.at(invIndex).id)
+				if (equipment[curItem->equipmentType] == inventory.at(invIndex).id && inventory.at(invIndex).equipped){
 					printText(renderer, "Unequip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize);
-				else
-					printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); 
+				}
+				else{
+					printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize);
+				}
 				break;
 			}
 		printText(renderer, "Drop", fvec2(selectionPos.x + borderSize, selectionPos.y + borderSize + textSize), textSize);

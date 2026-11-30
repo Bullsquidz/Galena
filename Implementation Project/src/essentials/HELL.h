@@ -13,7 +13,7 @@ const int SCREENHEIGHT = 750;//Increase to change the size of the window
 const int HALFSW = SCREENWIDTH / 2;
 const int HALFSH = SCREENHEIGHT / 2;
 
-static uint8_t cellSize = 32;//Increase cell size to make the cells bigger screen
+static uint8_t cellSize = 35;//Increase cell size to make the cells bigger screen
 static uint8_t halfCS = cellSize / 2;
 
 
