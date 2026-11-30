@@ -150,37 +150,50 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 }
 
-void Player::DrawRangedAttackUI(SDL_Renderer* renderer){//Draws the UI for the ranged attack
 
-	//Goal draw a high opacity rectangle in the direction the attack is going to take place
-	SDL_SetRenderDrawColor(renderer, 0,0,255,150);//Parameters are for (R,G,B,A) respectively with A being the opacity of the rectangle
-	//rectangle is drawn beginning for the center of the player and extends to the edge of the screen in the direction of the attack
-	fvec2 playerCenter = getPos();
-	fvec2 rectPos = playerCenter;
-	//Should start from the center of the player to the edge of the screen to if North or South ScreenHeight, if East or West ScreenWidth
-	fvec2 rectSize;
-	
-	if (SideArmAimDirection == "North"){
-		rectSize = fvec2(32, playerCenter.y);
-		rectPos = fvec2(playerCenter.x, 0);
-	}
-	else if (SideArmAimDirection == "South"){
-		rectSize = fvec2(32, SCREENHEIGHT - playerCenter.y);
-		rectPos = fvec2(playerCenter.x, playerCenter.y);
-	}
-	else if (SideArmAimDirection == "East"){
-		rectSize = fvec2(SCREENWIDTH-playerCenter.x, 32);
-		rectPos = fvec2(playerCenter.x, playerCenter.y - 16);
-	}
-	else if (SideArmAimDirection == "West"){
-		rectSize = fvec2(playerCenter.x, 32);
-		rectPos = fvec2(0, playerCenter.y);
-	}
+void Player::DrawRangedAttackUI(SDL_Renderer* renderer){
 
-	SDL_FRect rect = {rectPos.x, rectPos.y, rectSize.x, rectSize.y};
-	SDL_RenderFillRect(renderer, &rect);
-	
+    // The camera keeps the player centered on the screen.
+    // Therefore, use screen coordinates instead of getPos().
+    fvec2 playerCenter(HALFSW, HALFSH);
+
+    fvec2 rectPos;
+    fvec2 rectSize;
+
+    // Width and height of the aiming indicator
+    float aimThickness = cellSize;
+
+    if (SideArmAimDirection == "North"){
+        rectPos = fvec2(playerCenter.x - halfCS,0);
+        rectSize = fvec2( aimThickness,playerCenter.y);
+    }
+
+    else if (SideArmAimDirection == "South"){
+        rectPos = fvec2(playerCenter.x - halfCS,playerCenter.y);
+        rectSize = fvec2(aimThickness,SCREENHEIGHT - playerCenter.y);
+    }
+
+    else if (SideArmAimDirection == "East"){
+        rectPos = fvec2(playerCenter.x,playerCenter.y - halfCS);
+        rectSize = fvec2(SCREENWIDTH - playerCenter.x,aimThickness);
+    }
+
+    else if (SideArmAimDirection == "West"){
+        rectPos = fvec2(0,playerCenter.y - halfCS);
+        rectSize = fvec2(playerCenter.x,aimThickness);
+    }
+
+    SDL_FRect rect = {
+        rectPos.x,
+        rectPos.y,
+        rectSize.x,
+        rectSize.y
+    };
+
+    SDL_SetRenderDrawColor(renderer, 0, 0, 255, 150, );
+    SDL_RenderFillRect(renderer, &rect);
 }
+
 
 
 void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the player
