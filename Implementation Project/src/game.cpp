@@ -256,12 +256,6 @@ void Game::RUN(){
 											characterCreation.GETPLAYER());
 					player->setPos(fvec2(15*cellSize, 15*cellSize));
 					player->addGold(100);
-					//To change which floor is loaded uncomment this function can change filename too
-					//  if (!loadFloor("floor01.txt")) {
-					//  		SDL_Log("Failed to load the first floor.");
-					//  		quit = true;
-					//  		break;
-					//  }
 					gameState = GAME;
 				}
 				break;
@@ -275,8 +269,10 @@ void Game::RUN(){
 				const fvec2 tile = player->getTPos();
 
 				if (tile.x == 30 && tile.y == 18) {
-					if (loadFloor("floor01.txt"))
+					if (loadFloor("floor01.txt")) {
 						level = 1;
+						populateFloor01();
+					}
 					else
 						SDL_Log("Could not load floor01.txt.");
 					continue;
