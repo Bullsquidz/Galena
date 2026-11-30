@@ -402,3 +402,15 @@ bool Game::loadFloor(const std::string& filename) {
 
 	return true;
 }
+void Game::populateFloor01() {
+    // Circle room
+    entityManager.placeEntity(TEST_DUMMY, fvec2(19, 11));
+
+    // Square room next to player
+    entityManager.placeContainer(CHEST_SMALL, ivec2(11, 3));
+
+    // Bottom room 
+    entityManager.placeEntity(TEST_DUMMY, fvec2(7, 18));
+    entityManager.placeItem(LESSER_RED_POTION, fvec2(6, 19));
+    entityManager.placeItem(FIRE_WAND, fvec2(8, 19));
+}
