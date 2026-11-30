@@ -41,7 +41,7 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 		}
 
 	}
-	//Make it so that when attack ui is active, invetory cannot be opened and movement is disabled.
+	
 	if (e.type == SDL_EVENT_KEY_DOWN){
 		if (e.key.key == SDLK_TAB && SideArmAttackUIShow == false){//If the side arm attack ui is open, then the inventory cannot be opened.
 			selIndex = 0;
