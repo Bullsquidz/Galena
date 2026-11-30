@@ -268,6 +268,20 @@ void Game::RUN(){
 			}
 			if (handleNPCInput(e))
 				continue;
+			if (level == 0 &&
+				e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.key == SDLK_E && entityManager.isPlayerTurn() &&
+				!player->inventoryOpen() && !player->SideArmAttackUIShow && !player->SideArmAttack && player->itemToDrop() == nullptr) {
+
+				const fvec2 tile = player->getTPos();
+
+				if (tile.x == 30 && tile.y == 18) {
+					if (loadFloor("floor01.txt"))
+						level = 1;
+					else
+						SDL_Log("Could not load floor01.txt.");
+					continue;
+				}
+			}
 			player->input(e);
 		}
 		LOGIC();
