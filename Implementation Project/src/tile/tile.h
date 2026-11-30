@@ -33,13 +33,16 @@ inline std::vector<Tile> tileDict = {
 				Texture("water3.png"),
 				Texture("water4.png")}, IMPASSABLE, ANIMATED, .25},
 
-	{"Grass",	{Texture("grass0.png"),
+	{"Grass",	{
+				Texture("grass0.png"),
+				Texture("grass0.png"),
+				Texture("grass0.png"),
 				Texture("grass1.png"),
 				Texture("grass2.png"),
-				Texture("grass3.png"),
-				Texture("grass4.png"),
 				Texture("grass5.png"),
-				Texture("grass6.png")}, PASSABLE, INANIMATED},
+				Texture("grass6.png"),
+				Texture("grass3.png"),
+				Texture("grass4.png"),}, PASSABLE, INANIMATED},
 
 	{"Plank", {Texture("plank.png")}, PASSABLE, INANIMATED},
 

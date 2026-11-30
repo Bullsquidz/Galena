@@ -1,6 +1,8 @@
 #include "entity/entityManager.h"
+#include "map/map.h"
 
-void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This function draws all entities and items on the map in accordance to the player's position
+void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
+		//This function draws all entities and items on the map in accordance to the player's position
 	//fvec2 tracks the player's position and draws all entities and items relative to that position.
 	for (int i = 0; i < itemList.size(); i++){//Draws the items on the ground which were placed via game.cpp
 		ItemENTRY* item = &itemDict[itemList.at(i).id];
@@ -19,6 +21,18 @@ void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){//This functio
 		
 	}
 
+	// For the container class
+		for (Container& c : containerList){
+        	if (c.isLooted())
+            	continue;
+
+        	ivec2 tp = c.getTilePos();
+       		fvec2 screenPos(tp.x * cellSize - playerPos.x + HALFSW - halfCS,
+                        tp.y * cellSize - playerPos.y + HALFSH - halfCS);
+        	c.draw(renderer, screenPos);
+    	}
+
+
 	tileDict[3].textures[0].render(renderer, fvec2(HALFSW - halfCS, HALFSH - halfCS));
 }
 
@@ -26,11 +40,32 @@ void EntityManager::placeEntity(uint8_t id, fvec2 p){//Places an entity on the m
 	Entity e(&entityDict.at(id), p);
 	entityList.push_back(e);
 }
-void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){//Places an item on the ground, this goes with the itemList vector
+void EntityManager::placeItem(uint8_t id, fvec2 p, uint8_t amount, bool dropFlag){
+				//Places an item on the ground, this goes with the itemList vector
 	itemList.push_back({id,p,amount, dropFlag});
 }
 
+// Places the container 
+void EntityManager::placeContainer(uint8_t type, ivec2 cellPos){
+    containerList.emplace_back(type, cellPos);
+}
+// Checks if it has been bumped into comtainer
+Container* EntityManager::checkContainerBounds(fvec2 pos, ivec2& dir){
+    fvec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
 
+    for (Container& c : containerList){
+        if (c.isLooted())
+            continue;
+
+        ivec2 tp = c.getTilePos();
+        if (static_cast<int>(targetPos.x) == tp.x &&
+            static_cast<int>(targetPos.y) == tp.y){
+            dir = ivec2(0, 0);      // block movement (like an impassable tile)
+            return &c;
+        }
+    }
+    return nullptr;
+}
 Player* EntityManager::createPlayer(PlayerCreation p){//Creates the player object
 	
 	player = Player(p.name, p.profession, p.attributes);
@@ -55,6 +90,33 @@ void EntityManager::moveEntities(){//This function is control of the movement of
 	else{
 		t += deltaTime * 5;}
 
+}
+
+void EntityManager::rotateTurn(Map* map){
+		playerTurn = !playerTurn; 
+		
+		if (!playerTurn){//IF ITS NOW ENEMY TURN. TRY TO MAKE MOVE
+				//So Its currently pretty bugged, Unsure why they dont simply follow the path given but yk. Its just gonna be commented out for the time being. I also accidentally been working on the main
+				//branch, so i kinda need to since its a game breaking bug rn.
+				/*
+				if (map == nullptr){
+						SDL_Log("Enemy turn and no map is given. WTF? go fix me!");
+						return;
+				}
+
+				for(int i = 0; i < entityList.size(); i++){
+						if (auto path = FINDPATH(*map, entityList.at(i).getPos(), player.getTPos()); !path.empty()){
+								SDL_Log("Not empty!");
+								fvec2 targetPos = path[1];
+								entityList.at(i).setPATHTargetPosition(targetPos);
+						}
+				}
+
+				*/		
+		}
+
+		deathCollector(); 
+		findItemToAddToInventory();
 }
 
 Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){//This function checks if an entity is in the path of another entity
@@ -100,8 +162,6 @@ void EntityManager::deathCollector(){//When an entity dies, this function remove
 
 
 
-
-
 void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string direction, uint8_t damage){//Draws the attack for the ranged weapon
 	fvec2 pos = playerPos;
 	//ivec2 dir goal is to 
@@ -121,7 +181,7 @@ void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string d
 		}
 	}
 	else if (direction == "South"){
-		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across the screen
+		for (int i = 0; i < SCREENHEIGHT / cellSize; i++){//Stretches downwards vertically across thescreen
 			pos.y += 1;
 			ivec2 checkDir(0, 1);
 			Entity* targetEntity = checkEntityBounds(pos, checkDir);
@@ -161,6 +221,7 @@ void EntityManager:: RangedSingleAttack(fvec2 playerPos,ivec2 dir, std::string d
 	
 
 }
+
 
 void EntityManager::DrawEnemyEntityHealthBar(SDL_Renderer* renderer, Entity* entity, fvec2 playerPos){//Draws the health bar for an entity
 	fvec2 pos = entity->getPos();
