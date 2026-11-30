@@ -46,5 +46,5 @@ Actions So Far:
     +Interact and Use Consumable Item within Inventory
   *Performing a Range/Special Attack
     +Have a Side Arm Equipped capable of performing this type of attack:
-      -
+      - Range Attack: [f]
     
