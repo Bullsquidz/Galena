@@ -17,6 +17,7 @@
 #define PLANK	2
 #define PLAYER	3
 #define STONE	4
+#define STAIRWAY 5
 
 
 
@@ -50,5 +51,7 @@ inline std::vector<Tile> tileDict = {
 	{"Player",	{Texture("player.png")}, IMPASSABLE, INANIMATED},
 	
 	{"Stone",	{Texture("stonefloor1.png")}, PASSABLE, INANIMATED},
+	{"Stairway",	{Texture("stairway1.png")}, PASSABLE, INANIMATED}
+
 }; 
 #endif
