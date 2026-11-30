@@ -11,6 +11,8 @@
 #include "font/font.h"
 #include "essentials/timeWizard.h"
 #include "entity/entity.h"
+#include <cstdint>
+#include <limits>
 
 #include "ui/ui.h"
 
@@ -42,100 +44,171 @@ struct Attributes{
 	uint8_t resistance = 0;
 	uint8_t agility = 0;
 };
+struct PlayerSaveData {
+		int tileX;
+		int tileY;
+		std::string playerName;
+		Profession profession;
+		Attributes attributes;
+		std::vector<Item> inventory;
+		uint32_t gold = 0;
+};
 
 class EntityManager;
 
 class Player : public Entity{
-	public:
-		Player(std::string n, Profession p, Attributes a){ 
-			name = n;
-			profession = p;
-			attributes = a;
+		public:
+		Player(std::string n, Profession p, Attributes a) {
+				name = n;
+				profession = p;
+				attributes = a;
 
-			setMaxHealth();
-			health = maxHealth / 2;
-		};
+				// setMaxHealth() reads health, so initialize it first.
+				health = 0;
+				setMaxHealth();
+				health = maxHealth / 2;
+		}
+
 		Player();
+
 		void input(SDL_Event e);
 
-
-
-		//InventoryRelated
+		// Inventory and UI
 		void drawInventory(SDL_Renderer* renderer);
 		void drawUI(SDL_Renderer* renderer);
 		void debugUI(SDL_Renderer* renderer);
-		bool inventoryOpen() { return inInventory; }
-		
-		//Movement Related 
-		std::string getName() const override { return name; }
 
-		//Combat Related
-		uint8_t getDamage() override {
-			uint8_t total = attributes.strength;
-			if (equipment[HEAD] != -1) 	total += itemDict[equipment[HEAD]].strengthDelta;
-			if (equipment[NECK] != -1)  	total += itemDict[equipment[NECK]].strengthDelta;
-			if (equipment[TORSO] != -1) 	total += itemDict[equipment[TORSO]].strengthDelta;
-			if (equipment[LEGS] != -1) 	total += itemDict[equipment[LEGS]].strengthDelta;
-			if (equipment[RING_1] != -1) total += itemDict[equipment[RING_1]].strengthDelta;
-			if (equipment[RING_2] != -1) total += itemDict[equipment[RING_2]].strengthDelta;
-
-
-
-			if (equipment[LEFT_HAND] != -1) 
-				total *= itemDict[equipment[LEFT_HAND]].healthDelta * 0.5;
-			else
-				total *= 0.5;
-			return total;
-		}
-
-		void setMaxHealth(){
-			maxHealth = 5 * attributes.vitality;
-			if (equipment[HEAD] != -1) maxHealth += itemDict[equipment[HEAD]].healthDelta;
-			if (equipment[NECK] != -1) maxHealth += itemDict[equipment[NECK]].healthDelta;
-			if (equipment[TORSO] != -1) maxHealth += itemDict[equipment[TORSO]].healthDelta;
-			if (equipment[LEGS] != -1) maxHealth += itemDict[equipment[LEGS]].healthDelta;
-			if (equipment[RING_1] != -1) maxHealth += itemDict[equipment[RING_1]].healthDelta;
-			if (equipment[RING_2] != -1) maxHealth += itemDict[equipment[RING_2]].healthDelta;
-
-			if (health > maxHealth)
-				health = maxHealth;
+		bool inventoryOpen() {
+				return inInventory;
 		}
 
 		std::vector<Item> inventory;
-		Item* itemToDrop() { return droppingItem; }
-		void dropSaidItem() { 
-			droppingItem = nullptr; 
-			inventory.erase(inventory.begin() + droppingItemIndex); }
-		
 
-		//SideArm Attack Related datamembers and functions
-		bool SideArmAttackUIShow=false;
-		bool SideArmAttack=false;
-		std::string SideArmAimDirection="North";
+		Item* itemToDrop() {
+				return droppingItem;
+		}
+
+		void dropSaidItem() {
+				droppingItem = nullptr;
+				inventory.erase(
+						inventory.begin() + droppingItemIndex
+				);
+		}
+
+		// Player identity
+		std::string getName() const override {
+				return name;
+		}
+
+		// Combat: preserve the equipment-based calculation.
+		uint8_t getDamage() override {
+				uint8_t total = attributes.strength;
+
+				if (equipment[HEAD] != -1)
+						total += itemDict[equipment[HEAD]].strengthDelta;
+
+				if (equipment[NECK] != -1)
+						total += itemDict[equipment[NECK]].strengthDelta;
+
+				if (equipment[TORSO] != -1)
+						total += itemDict[equipment[TORSO]].strengthDelta;
+
+				if (equipment[LEGS] != -1)
+						total += itemDict[equipment[LEGS]].strengthDelta;
+
+				if (equipment[RING_1] != -1)
+						total += itemDict[equipment[RING_1]].strengthDelta;
+
+				if (equipment[RING_2] != -1)
+						total += itemDict[equipment[RING_2]].strengthDelta;
+
+				if (equipment[LEFT_HAND] != -1)
+						total *=
+								itemDict[equipment[LEFT_HAND]].healthDelta * 0.5;
+				else
+						total *= 0.5;
+
+				return total;
+		}
+
+		void setMaxHealth() {
+				maxHealth = 5 * attributes.vitality;
+
+				if (equipment[HEAD] != -1)
+						maxHealth += itemDict[equipment[HEAD]].healthDelta;
+
+				if (equipment[NECK] != -1)
+						maxHealth += itemDict[equipment[NECK]].healthDelta;
+
+				if (equipment[TORSO] != -1)
+						maxHealth += itemDict[equipment[TORSO]].healthDelta;
+
+				if (equipment[LEGS] != -1)
+						maxHealth += itemDict[equipment[LEGS]].healthDelta;
+
+				if (equipment[RING_1] != -1)
+						maxHealth += itemDict[equipment[RING_1]].healthDelta;
+
+				if (equipment[RING_2] != -1)
+						maxHealth += itemDict[equipment[RING_2]].healthDelta;
+
+				if (health > maxHealth)
+						health = maxHealth;
+		}
+
+		// Currency and shopping
+		uint32_t getGold() const {
+				return gold;
+		}
+
+		void addGold(uint32_t amount);
+		bool buyItem(uint8_t itemId, uint16_t price);
+
+		// Save/load snapshots
+		PlayerSaveData getSaveData() const;
+		void loadSaveData(const PlayerSaveData& data);
+
+		void setCharacter(
+				const std::string& playerName,
+				Profession p,
+				Attributes a
+		);
+
+		// Sidearm attack
+		bool SideArmAttackUIShow = false;
+		bool SideArmAttack = false;
+		std::string SideArmAimDirection = "North";
 
 		void DrawRangedAttackUI(SDL_Renderer* renderer);
-		//the ranged attack function is in the EntityManager class
-		
 
+		// Attribute getters
+		int getIntelligence() {
+				return attributes.intelligence;
+		}
 
+		int getResistance() {
+				return attributes.resistance;
+		}
 
-		//Attribute Getters
-		int getIntelligence() { return attributes.intelligence; }
-		int getResistance() { return attributes.resistance; }
-		int getAgility() { return attributes.agility; }
-		int getStrength() { return attributes.strength; }
-		int getVitality() { return attributes.vitality; }
-		
+		int getAgility() {
+				return attributes.agility;
+		}
 
+		int getStrength() {
+				return attributes.strength;
+		}
 
-	private:
-		//Class shit
+		int getVitality() {
+				return attributes.vitality;
+		}
+
+private:
+		// Character data
 		std::string name = "DANI";
 		Profession profession;
 		Attributes attributes;
 
-		
-		
+		// Inventory state
 		bool inInventory = false;
 		uint8_t invIndex = 0;
 
@@ -144,6 +217,9 @@ class Player : public Entity{
 
 		bool selectedItem = false;
 		uint8_t selIndex = 0;
+
+		// Currency
+		uint32_t gold = 0;
 };
 
 #endif

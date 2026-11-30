@@ -7,7 +7,9 @@
 #include "tile/container.h"
 #include "map/map.h"
 
-#define DROPPED 1
+struct MapSaveData {
+		std::vector<Item> groundItems;
+};
 
 
 		#include <queue>
@@ -42,7 +44,12 @@ class EntityManager{
 		void combat(Entity& entity1, Entity& entity2);
 		void deathCollector();
 		void findItemToAddToInventory();
-
+    MapSaveData getSaveData() const;
+		void loadSaveData(
+			const MapSaveData& data,
+			int mapSize
+		);
+		void clearFloor();
 
 
 		//A* pathfinding implementation from -> https://github.com/JDSherbert/A-Star-Pathfinding/tree/main
