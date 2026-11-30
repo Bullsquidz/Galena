@@ -27,9 +27,9 @@ bool Game::INIT(){
 	entityManager.placeItem(LESSER_GREEN_POTION, fvec2(11,27));
 	entityManager.placeItem(LESSER_BLUE_POTION, fvec2(29, 8));
 	entityManager.placeItem(SWORD, fvec2(15,12));
-	entityManager.placeItem(SWORD, fvec2(18,10));
+	entityManager.placeItem(SWORD, fvec2(15,13));
 	entityManager.placeItem(FIRE_WAND, fvec2(19,10));
-	entityManager.placeItem(FIRE_WAND, fvec2(19,11));
+	
 
 	entityManager.placeItem(WANDERER_BOOTS,				fvec2(15,29));
 	entityManager.placeItem(WANDERER_MASK,				fvec2(16,30));
@@ -59,7 +59,18 @@ void Game::LOGIC(){
 		if (player->SideArmAttack){
 			player->SideArmAttack=false;
 			player->SideArmAttackUIShow=false;
-      entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
+			
+			int rangedDamage=0;
+			SDL_Log("Right hand weapon ID: %d", player->getRightHandWeapon());
+    		SDL_Log("Fire Wand ID: %d", FIRE_WAND);
+
+			//List of ranged weapons to alter damage
+			if(player->getRightHandWeapon()==FIRE_WAND){
+				rangedDamage=player->getIntelligence()+player->getRightHandDamage();
+				SDL_Log("Player used Fire Wand for ranged attack with damage: %d", rangedDamage);
+			}
+
+      		entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, rangedDamage);
 			entityManager.rotateTurn();
 
 		}

@@ -88,6 +88,25 @@ class Player : public Entity{
 			return total;
 		}
 
+		int getLeftHandWeapon(){
+			return equipment[LEFT_HAND];
+		}
+		int getRightHandWeapon() {
+			return equipment[RIGHT_HAND];
+		}
+
+		int getLeftHandDamage(){//For the melee attack section
+			return itemDict[equipment[LEFT_HAND]].healthDelta;
+		}
+
+		int getRightHandDamage(){//For the ranged attack section
+			return itemDict[equipment[RIGHT_HAND]].healthDelta;
+		}
+
+
+	
+
+
 		void setMaxHealth(){
 			maxHealth = 5 * attributes.vitality;
 			if (equipment[HEAD] != -1) maxHealth += itemDict[equipment[HEAD]].healthDelta;

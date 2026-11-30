@@ -107,8 +107,15 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 							if (selIndex == 0){//Already equipped, then unequip
 								if (equipment[curItemEntry->equipmentType] == curItem->id && curItem->equipped){
 									equipment[curItemEntry->equipmentType] = -1;
+									curItem->equipped = false;
 								}
 								else{//Note equipped so equip it
+									for(Item&item : inventory){//Unequip any other item of the same type
+										if (item.id ==equipment[curItemEntry->equipmentType]){
+											item.equipped = false;
+										}
+									}
+
 									equipment[curItemEntry->equipmentType] = curItem->id;
 									curItem->equipped = true;
 								}
@@ -153,14 +160,14 @@ void Player::input(SDL_Event e){//Is in charge of handling player input, This go
 
 void Player::DrawRangedAttackUI(SDL_Renderer* renderer){
 
-    // The camera keeps the player centered on the screen.
-    // Therefore, use screen coordinates instead of getPos().
+    //The camera keeps the player centered on the screen.
+    //Therefore, use screen coordinates instead of getPos().
     fvec2 playerCenter(HALFSW, HALFSH);
 
     fvec2 rectPos;
     fvec2 rectSize;
 
-    // Width and height of the aiming indicator
+    //Width and height of the aiming indicator
     float aimThickness = cellSize;
 
     if (SideArmAimDirection == "North"){
@@ -189,8 +196,9 @@ void Player::DrawRangedAttackUI(SDL_Renderer* renderer){
         rectSize.x,
         rectSize.y
     };
-
-    SDL_SetRenderDrawColor(renderer, 0, 0, 255, 150, );
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);//Adds Opacity to the rectangle aimed area
+	
+    SDL_SetRenderDrawColor(renderer, 0, 0, 255, 150);
     SDL_RenderFillRect(renderer, &rect);
 }
 
@@ -296,7 +304,7 @@ void Player::drawInventory(SDL_Renderer* renderer){//Draws the inventory of the 
 		switch(curItem->itemType){//Draws the text for the selected item such as for consuming, equiping, and or dropping an item.
 			case CONSUMABLE: 	printText(renderer, "Consume", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); break;
 			case EQUIPMENT: 	
-				if (equipment[curItem->equipmentType] == invIndex)
+				if (equipment[curItem->equipmentType] == inventory.at(invIndex).id)
 					printText(renderer, "Unequip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize);
 				else
 					printText(renderer, "Equip", fvec2(selectionPos.x + borderSize,selectionPos.y + borderSize), textSize); 

@@ -67,7 +67,7 @@ enum ITEM{
 inline std::vector<ItemENTRY> itemDict = {
 	{"Sword", 						EQUIPMENT, 	Texture("sword.png"), 						SINGLE, LEFT_HAND,	4},
 	{"Evil Sword", 				EQUIPMENT, 	Texture("evilSword.png"), 				SINGLE, LEFT_HAND,	8},
-	{"Fire Wand", 				EQUIPMENT, 	Texture("fireWand.png"), 				SINGLE, RIGHT_HAND,	10},
+	{"Fire Wand", 				EQUIPMENT, 	Texture("fireWand.png"), 				SINGLE, RIGHT_HAND,	5},
 
 	{"Wanderer Mask", 		EQUIPMENT, 	Texture("wandererMask.png"), 			SINGLE, HEAD,				5,},
 	{"Wanderer Boots", 		EQUIPMENT, 	Texture("wandererLeggings.png"), 	SINGLE, LEGS,				0,	1},
