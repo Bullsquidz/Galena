@@ -336,4 +336,5 @@ void EntityManager::loadSaveData( const MapSaveData& data, int mapSize) {
 void EntityManager::clearFloor() {
 	entityList.clear();
 	itemList.clear();
+	containerList.clear();
 }
