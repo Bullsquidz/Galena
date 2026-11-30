@@ -54,6 +54,7 @@ class Game{
 		float clock = 0;
 
 		bool loadFloor(const std::string& filename);
+		void populateFloor01();
 
 		//GameShit
 		bool quit = false;
