@@ -51,7 +51,7 @@ bool Game::INIT(){
   NPC merchant(
 				"Merchant",
 				TEST_DUMMY,
-				ivec2(16, 15),
+				ivec2(16, 17),
 				{
 						"Welcome, traveler!",
 						"Take a look at my wares."
