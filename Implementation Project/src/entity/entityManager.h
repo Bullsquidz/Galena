@@ -156,6 +156,7 @@ class EntityManager{
 		
 		std::vector<Item> itemList;
 		std::vector<Container> containerList;  // Added line to check container lest
+		#define DROPPED 1
 };
 
 
