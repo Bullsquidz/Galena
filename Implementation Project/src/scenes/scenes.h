@@ -8,19 +8,19 @@
 
 class Scene{
 
-		public:
-				bool INIT();
-				void LOGIC();
-				void DRAW();
-				void RUN();
-				void CLOSE();
+	public:
+		bool INIT();
+		void LOGIC();
+		void DRAW();
+		void RUN();
+		void CLOSE();
 
-		private:
-				std::string fpsCounter;
-				float clock = 0;
+	private:
+		std::string fpsCounter;
+		float clock = 0;
 
-				bool quit = false;
-				SDL_Event e;
+		bool quit = false;
+		SDL_Event e;
 };
 
 #endif

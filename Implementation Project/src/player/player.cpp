@@ -303,7 +303,7 @@ void Player::debugUI(SDL_Renderer* renderer){//Where the stats of the player are
 	int txtPd = 2;
 
 	std::vector<std::pair<int,std::string>> contents = {
-		{16, 	"SSS Menu  DEBUG"},
+		{16, 	"   Menu"},
 		{8,		"Vitality   (VIT): " + std::to_string(attributes.vitality)},
 		{8,		"Strength   (STR): " + std::to_string(attributes.strength)},
 		{8,		"Intell     (INT): " + std::to_string(attributes.intelligence)},
@@ -326,127 +326,126 @@ void Player::debugUI(SDL_Renderer* renderer){//Where the stats of the player are
 
 }
 bool Player::buyItem(uint8_t itemId, uint16_t price) {
-		if (itemId >= itemDict.size() || gold < price)
-				return false;
+	if (itemId >= itemDict.size() || gold < price)
+		return false;
 
-		if (itemDict[itemId].stack) {
-				for (Item& inventoryItem : inventory) {
-						if (inventoryItem.id == itemId) {
-								if (inventoryItem.amount ==
-										std::numeric_limits<uint8_t>::max())
-										return false;
+	if (itemDict[itemId].stack) {
+		for (Item& inventoryItem : inventory) {
+			if (inventoryItem.id == itemId) {
+				if (inventoryItem.amount ==
+					std::numeric_limits<uint8_t>::max())
+					return false;
 
-								++inventoryItem.amount;
-								gold -= price;
-								return true;
-						}
-				}
+				++inventoryItem.amount;
+				gold -= price;
+				return true;
+			}
 		}
+	}
 
-		inventory.push_back({itemId, fvec2(0, 0), 1});
-		gold -= price;
-		return true;
+	inventory.push_back({itemId, fvec2(0, 0), 1});
+	gold -= price;
+	return true;
 }
 
 void Player::addGold(uint32_t amount) {
-		const uint32_t maximum =
-				std::numeric_limits<uint32_t>::max();
+	const uint32_t maximum = std::numeric_limits<uint32_t>::max();
 
-		if (amount > maximum - gold)
-				gold = maximum;
-		else
-				gold += amount;
+	if (amount > maximum - gold)
+		gold = maximum;
+	else
+		gold += amount;
 }
 
 PlayerSaveData Player::getSaveData() const {
-		return {
-				static_cast<int>(pos.x / cellSize),
-				static_cast<int>(pos.y / cellSize),
-				name,
-				profession,
-				attributes,
-				inventory,
-				gold
-		};
+	return {
+			static_cast<int>(pos.x / cellSize),
+			static_cast<int>(pos.y / cellSize),
+			name,
+			profession,
+			attributes,
+			inventory,
+			gold
+	};
 }
 
 void Player::loadSaveData(const PlayerSaveData& data) {
-		name = data.playerName;
-		profession = data.profession;
-		attributes = data.attributes;
-		inventory = data.inventory;
-		gold = data.gold;
+	name = data.playerName;
+	profession = data.profession;
+	attributes = data.attributes;
+	inventory = data.inventory;
+	gold = data.gold;
 
-		setPos(fvec2(
-				data.tileX * cellSize,
-				data.tileY * cellSize
-		));
+	setPos(fvec2(
+			data.tileX * cellSize,
+			data.tileY * cellSize
+	));
 }
 
 void Player::setCharacter(
-		const std::string& playerName,
-		Profession p,
-		Attributes a
+	const std::string& playerName,
+	Profession p,
+	Attributes a
 ) {
-		name = playerName;
-		profession = p;
-		attributes = a;
+	name = playerName;
+	profession = p;
+	attributes = a;
 }
 
 void Player::drawUI(SDL_Renderer* renderer) {
-		int textSize = 8;
-		float padding = 8;
+	int textSize = 8;
+	float padding = 8;
 
-		fvec2 healthBarPos(5, SCREENHEIGHT - 20);
+	fvec2 healthBarPos(5, SCREENHEIGHT - 20);
 
-		fvec2 healthBarSize(
-				textSize * (maxHealth + 2) + padding,
-				textSize + padding
-		);
+	fvec2 healthBarSize(
+		textSize * (maxHealth + 2) + padding,
+		textSize + padding
+	);
 
-		std::string msg = "H ";
+	std::string msg = "H ";
 
-		for (int i = 0; i < maxHealth; i++) {
-				if (i <= health)
-						msg += "o";
-				else
-						msg += ".";
-		}
+	for (int i = 0; i < maxHealth; i++) {
+		if (i <= health)
+			msg += "o";
+		else
+			msg += ".";
+	}
 
-		SDL_FRect outline = {
-				healthBarPos.x - 1,
-				healthBarPos.y - 1,
-				healthBarSize.x + 2,
-				healthBarSize.y + 2
-		};
+	SDL_FRect outline = {
+		healthBarPos.x - 1,
+		healthBarPos.y - 1,
+		healthBarSize.x + 2,
+		healthBarSize.y + 2
+	};
 
-		SDL_FRect backRect = {
-				healthBarPos.x,
-				healthBarPos.y,
-				healthBarSize.x,
-				healthBarSize.y
-		};
+	SDL_FRect backRect = {
+		healthBarPos.x,
+		healthBarPos.y,
+		healthBarSize.x,
+		healthBarSize.y
+	};
 
-		SDL_SetRenderDrawColor(
-				renderer, 0xFF, 0xFF, 0xFF, 0xFF
-		);
-		SDL_RenderFillRect(renderer, &outline);
+	SDL_SetRenderDrawColor(
+		renderer, 0xFF, 0xFF, 0xFF, 0xFF
+	);
+	SDL_RenderFillRect(renderer, &outline);
 
-		SDL_SetRenderDrawColor(
-				renderer, 0x00, 0x00, 0x00, 0xFF
-		);
-		SDL_RenderFillRect(renderer, &backRect);
+	SDL_SetRenderDrawColor(
+		renderer, 0x00, 0x00, 0x00, 0xFF
+	);
+	SDL_RenderFillRect(renderer, &backRect);
 
-		printText(
-				renderer,
-				msg,
-				fvec2(
-						healthBarPos.x + padding / 2,
-						healthBarPos.y + padding / 2
-				),
-				8
-		);
+	printText(
+		renderer,
+		msg,
+		fvec2(
+				healthBarPos.x + padding / 2,
+				healthBarPos.y + padding / 2
+		),
+		8
+	);
 
-		debugUI(renderer);
+	debugUI(renderer);
 }
 

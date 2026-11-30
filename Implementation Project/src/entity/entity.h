@@ -120,50 +120,50 @@ inline std::vector<EntityENTRY> entityDict = {
 class Player;
 
 struct ShopItem {
-		uint8_t itemId;
-		uint16_t price;
+	uint8_t itemId;
+	uint16_t price;
 };
 
 class NPC {
-		public:
-				NPC(
-						std::string name,
-						uint8_t entityId,
-						ivec2 pos,
-						std::vector<std::string> dialogue = {}
-				);
+	public:
+		NPC(
+			std::string name,
+			uint8_t entityId,
+			ivec2 pos,
+			std::vector<std::string> dialogue = {}
+		);
 
-				void addItemForSale(uint8_t itemId, uint16_t price);
+		void addItemForSale(uint8_t itemId, uint16_t price);
 
-				bool isAdjacentTo(ivec2 playerTile) const;
+		bool isAdjacentTo(ivec2 playerTile) const;
 
-				void interact();
-				void close();
+		void interact();
+		void close();
 
-				bool isOpen() const { return open; }
+		bool isOpen() const { return open; }
 
-				bool purchase(Player& player, std::size_t stockIndex);
+		bool purchase(Player& player, std::size_t stockIndex);
 
-				void drawUI(
-						SDL_Renderer* renderer,
-						uint32_t playerGold
-				) const;
+		void drawUI(
+			SDL_Renderer* renderer,
+			uint32_t playerGold
+		) const;
 
-				ivec2 getPosition() const { return pos; }
-				uint8_t getEntityId() const { return entityId; }
+		ivec2 getPosition() const { return pos; }
+		uint8_t getEntityId() const { return entityId; }
 
-		private:
-				std::string name;
-				uint8_t entityId;
-				ivec2 pos;
+	private:
+		std::string name;
+		uint8_t entityId;
+		ivec2 pos;
 
-				std::vector<std::string> dialogue;
-				std::vector<ShopItem> stock;
+		std::vector<std::string> dialogue;
+		std::vector<ShopItem> stock;
 
-				std::size_t dialogueIndex = 0;
-				std::string statusMessage;
+		std::size_t dialogueIndex = 0;
+		std::string statusMessage;
 
-				bool open = false;
+		bool open = false;
 };
 
 

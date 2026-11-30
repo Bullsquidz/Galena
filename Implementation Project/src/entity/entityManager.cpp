@@ -93,30 +93,30 @@ void EntityManager::moveEntities(){//This function is control of the movement of
 }
 
 void EntityManager::rotateTurn(Map* map){
-		playerTurn = !playerTurn; 
-		
-		if (!playerTurn){//IF ITS NOW ENEMY TURN. TRY TO MAKE MOVE
-				//So Its currently pretty bugged, Unsure why they dont simply follow the path given but yk. Its just gonna be commented out for the time being. I also accidentally been working on the main
-				//branch, so i kinda need to since its a game breaking bug rn.
-				/*
-				if (map == nullptr){
-						SDL_Log("Enemy turn and no map is given. WTF? go fix me!");
-						return;
-				}
+	playerTurn = !playerTurn; 
+	
+	if (!playerTurn){//IF ITS NOW ENEMY TURN. TRY TO MAKE MOVE
+			//So Its currently pretty bugged, Unsure why they dont simply follow the path given but yk. Its just gonna be commented out for the time being. I also accidentally been working on the main
+			//branch, so i kinda need to since its a game breaking bug rn.
+			/*
+			if (map == nullptr){
+					SDL_Log("Enemy turn and no map is given. WTF? go fix me!");
+					return;
+			}
 
-				for(int i = 0; i < entityList.size(); i++){
-						if (auto path = FINDPATH(*map, entityList.at(i).getPos(), player.getTPos()); !path.empty()){
-								SDL_Log("Not empty!");
-								fvec2 targetPos = path[1];
-								entityList.at(i).setPATHTargetPosition(targetPos);
-						}
-				}
+			for(int i = 0; i < entityList.size(); i++){
+					if (auto path = FINDPATH(*map, entityList.at(i).getPos(), player.getTPos()); !path.empty()){
+							SDL_Log("Not empty!");
+							fvec2 targetPos = path[1];
+							entityList.at(i).setPATHTargetPosition(targetPos);
+					}
+			}
 
-				*/		
-		}
+			*/		
+	}
 
-		deathCollector(); 
-		findItemToAddToInventory();
+	deathCollector(); 
+	findItemToAddToInventory();
 }
 
 Entity* EntityManager::checkEntityBounds(fvec2 pos, ivec2& dir){//This function checks if an entity is in the path of another entity
@@ -278,27 +278,24 @@ void EntityManager::findItemToAddToInventory(){//This function checks to see if 
 
 }
 MapSaveData EntityManager::getSaveData() const {
-		return {itemList};
+	return {itemList};
 }
 
-void EntityManager::loadSaveData(
-		const MapSaveData& data,
-		int mapSize
-) {
-		itemList.clear();
+void EntityManager::loadSaveData( const MapSaveData& data, int mapSize) {
+	itemList.clear();
 
-		for (const Item& item : data.groundItems) {
-				if (item.id < itemDict.size() &&
-					item.amount > 0 &&
-					item.pos.x >= 0 &&
-					item.pos.x < mapSize &&
-					item.pos.y >= 0 &&
-					item.pos.y < mapSize) {
-					itemList.push_back(item);
-				}
+	for (const Item& item : data.groundItems) {
+		if (item.id < itemDict.size() &&
+			item.amount > 0 &&
+			item.pos.x >= 0 &&
+			item.pos.x < mapSize &&
+			item.pos.y >= 0 &&
+			item.pos.y < mapSize) {
+			itemList.push_back(item);
 		}
+	}
 }
 void EntityManager::clearFloor() {
-		entityList.clear();
-		itemList.clear();
+	entityList.clear();
+	itemList.clear();
 }

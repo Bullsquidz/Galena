@@ -13,36 +13,36 @@
 #include <vector>
 
 class Map{
-    public:
-		static constexpr int mapSize = 41;
+  public:
+    static constexpr int mapSize = 41;
     void placeNPC(NPC npc);
 
-		NPC* getNearbyNPC(ivec2 playerTile);
-		NPC* getOpenNPC();
+    NPC* getNearbyNPC(ivec2 playerTile);
+    NPC* getOpenNPC();
 
-		void drawNPCs(
-			SDL_Renderer* renderer,
-			fvec2 playerPos
-		) const;
+    void drawNPCs(
+      SDL_Renderer* renderer,
+      fvec2 playerPos
+    ) const;
 
-		void drawNPCUI(
-			SDL_Renderer* renderer,
-			uint32_t playerGold
-		) const;
+    void drawNPCUI(
+      SDL_Renderer* renderer,
+      uint32_t playerGold
+    ) const;
 
     bool loadFromFile(const std::string& filename);
 
-		ivec2 getSpawnTile() const {
-				return spawnTile;
-		}
-		
-		Map();
-		void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
-		bool checkTileBounds(fvec2 pos, ivec2& dir);
+    ivec2 getSpawnTile() const {
+        return spawnTile;
+    }
+    
+    Map();
+    void draw(SDL_Renderer* renderer, fvec2 p = fvec2(0,0), float time = 0);
+    bool checkTileBounds(fvec2 pos, ivec2& dir);
 
-		bool isPassableTile(ivec2 p) { return tileDict[valueMap[p.x][p.y]].passable; }
+    bool isPassableTile(ivec2 p) { return tileDict[valueMap[p.x][p.y]].passable; }
     //0 = Water, 1 = Grass, 2 = Plank, 3 = Player
-		uint8_t valueMap[mapSize][mapSize] = {
+    uint8_t valueMap[mapSize][mapSize] = {
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
@@ -84,8 +84,8 @@ class Map{
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-		};
-    private:
+    };
+  private:
     std::vector<NPC> npcList;
     ivec2 spawnTile = ivec2(15, 15);
 };

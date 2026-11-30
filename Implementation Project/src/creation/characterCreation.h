@@ -74,31 +74,31 @@ class Creation{
 
 		
 		void stagePROFESSIONLOGIC(SDL_Window* window, SDL_Event e){//Handles the logic for when the user is on the screen for choosing their Profession
-				if (e.type == SDL_EVENT_MOUSE_MOTION){
-						hoveredProfession = -1;
-						fvec2 mPos(e.motion.x, e.motion.y);
-						for (int i = 0; i < professionOptions.size(); i++){
-								ProfessionOption* option = &professionOptions.at(i);
-								if (mPos.x >= option->pos.x && 
-									mPos.x <= option->pos.x + option->size.x && 
-									mPos.y >= option->pos.y && 
-									mPos.y <= option->pos.y + option->size.y){
+			if (e.type == SDL_EVENT_MOUSE_MOTION){
+				hoveredProfession = -1;
+				fvec2 mPos(e.motion.x, e.motion.y);
+				for (int i = 0; i < professionOptions.size(); i++){
+					ProfessionOption* option = &professionOptions.at(i);
+					if (mPos.x >= option->pos.x && 
+						mPos.x <= option->pos.x + option->size.x && 
+						mPos.y >= option->pos.y && 
+						mPos.y <= option->pos.y + option->size.y){
 
-									hoveredProfession = i;
-									break;
-								}
-						}
-				}
-				if (e.button.button == SDL_BUTTON_LEFT){
-					if (hoveredProfession != -1){
-						player.profession = professionOptions.at(hoveredProfession).profession;
-						player.attributes = professionOptions.at(hoveredProfession).attributes;
-
-						stage = COMPLETE;
-						//SDL_StopTextInput(window);
-						SDL_Log("%s the %s was created!", player.name.c_str(), professionToString(player.profession).c_str());
+						hoveredProfession = i;
+						break;
 					}
 				}
+			}
+			if (e.button.button == SDL_BUTTON_LEFT){
+				if (hoveredProfession != -1){
+					player.profession = professionOptions.at(hoveredProfession).profession;
+					player.attributes = professionOptions.at(hoveredProfession).attributes;
+
+					stage = COMPLETE;
+					//SDL_StopTextInput(window);
+					SDL_Log("%s the %s was created!", player.name.c_str(), professionToString(player.profession).c_str());
+				}
+			}
 		}
 
 		void stagePROFESSIONDraw(SDL_Renderer* renderer){//Draws the screen where the user chooses their Profession
@@ -109,31 +109,31 @@ class Creation{
 			printText(renderer, "Welcome, " + player.name, fvec2(50, 150), 8);
 
 			for (int i = 0; i < professionOptions.size(); i++){
-					ProfessionOption* option = &professionOptions.at(i);
+				ProfessionOption* option = &professionOptions.at(i);
 
-					SDL_FRect r = { option->pos.x, option->pos.y, option->size.x, option->size.y };
+				SDL_FRect r = { option->pos.x, option->pos.y, option->size.x, option->size.y };
 
-					if (i == hoveredProfession)
-						SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-					else
-						SDL_SetRenderDrawColor(renderer, 50, 50, 50, 255);
+				if (i == hoveredProfession)
+					SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+				else
+					SDL_SetRenderDrawColor(renderer, 50, 50, 50, 255);
 
-					//SDL_RenderFillRect(renderer, &r);
+				//SDL_RenderFillRect(renderer, &r);
 
-					//SDL_SetRenderDrawColor(renderer, 170, 170, 190, 255);
-					SDL_RenderRect(renderer, &r);
+				//SDL_SetRenderDrawColor(renderer, 170, 170, 190, 255);
+				SDL_RenderRect(renderer, &r);
 
-					printText(renderer, professionToString(option->profession), fvec2(option->pos.x + 12, option->pos.y + 10), 16);
+				printText(renderer, professionToString(option->profession), fvec2(option->pos.x + 12, option->pos.y + 10), 16);
 
-					std::string stats = 
-						"VIT " + std::to_string(option->attributes.vitality) +
-						"   STR " + std::to_string(option->attributes.strength) +
-						"   INT " + std::to_string(option->attributes.intelligence) +
-						"   RES " + std::to_string(option->attributes.resistance) +
-						"   AGI " + std::to_string(option->attributes.agility);
+				std::string stats = 
+					"VIT " + std::to_string(option->attributes.vitality) +
+					"   STR " + std::to_string(option->attributes.strength) +
+					"   INT " + std::to_string(option->attributes.intelligence) +
+					"   RES " + std::to_string(option->attributes.resistance) +
+					"   AGI " + std::to_string(option->attributes.agility);
 
-					printText(renderer, stats,  fvec2(option->pos.x + 12, option->pos.y + 34), 8);
-					printText(renderer, option->description, fvec2(option->pos.x + 12, option->pos.y + 48), 8);
+				printText(renderer, stats,  fvec2(option->pos.x + 12, option->pos.y + 34), 8);
+				printText(renderer, option->description, fvec2(option->pos.x + 12, option->pos.y + 48), 8);
 			}
 			printText(renderer, "Click a class", fvec2(50, 440), 8);
 			

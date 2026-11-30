@@ -48,22 +48,19 @@ bool Game::INIT(){
 	entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
 	entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
 
-  NPC merchant(
-				"Merchant",
-				TEST_DUMMY,
-				ivec2(16, 17),
-				{
-						"Welcome, traveler!",
-						"Take a look at my wares."
-				}
-		);
+ 	NPC merchant("Merchant", TEST_DUMMY,ivec2(16, 17),
+	{//Merchant's Dialogue
+		"Welcome, traveler!",
+		"Take a look at my wares."
+	});
 
-		merchant.addItemForSale(LESSER_RED_POTION, 10);
-		merchant.addItemForSale(LESSER_GREEN_POTION, 15);
-		merchant.addItemForSale(LESSER_BLUE_POTION, 20);
-		merchant.addItemForSale(SWORD, 50);
+	//All Items for sale by the merchant
+	merchant.addItemForSale(LESSER_RED_POTION, 10);
+	merchant.addItemForSale(LESSER_GREEN_POTION, 15);
+	merchant.addItemForSale(LESSER_BLUE_POTION, 20);
+	merchant.addItemForSale(SWORD, 50);
 
-		map.placeNPC(std::move(merchant));
+	map.placeNPC(std::move(merchant));//Place the merchant NPC on the map
 
 	return true;
 }
@@ -72,19 +69,19 @@ void Game::LOGIC(){
 	if (gameState == CREATION)
 		return;
 	if (NPC* npc = map.getOpenNPC()) {
-			const fvec2 playerPos = player->getPos();
+		const fvec2 playerPos = player->getPos();
 
-			const ivec2 playerTile(
-					static_cast<int>(playerPos.x / cellSize),
-					static_cast<int>(playerPos.y / cellSize)
-			);
+		const ivec2 playerTile(
+			static_cast<int>(playerPos.x / cellSize),
+			static_cast<int>(playerPos.y / cellSize)
+		);
 
-			player->setDir(ivec2(0, 0));
+		player->setDir(ivec2(0, 0));
 
-			if (npc->isAdjacentTo(playerTile))
-					return;
+		if (npc->isAdjacentTo(playerTile))
+			return;
 
-			npc->close();
+		npc->close();
 		}
 
 	if (entityManager.isPlayerTurn()) {
@@ -92,7 +89,7 @@ void Game::LOGIC(){
 		if (player->SideArmAttack){
 			player->SideArmAttack=false;
 			player->SideArmAttackUIShow=false;
-      entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
+     		entityManager.RangedSingleAttack(player->getPos(), player->getDir(), player->SideArmAimDirection, player->getDamage());
 			entityManager.rotateTurn(&map);
 
 		}
@@ -146,7 +143,7 @@ void Game::DRAW(){
 	player->drawUI(renderer);
 	if (player->inventoryOpen())
 		player->drawInventory(renderer);
-  map.drawNPCUI(renderer, player->getGold());
+  	map.drawNPCUI(renderer, player->getGold());
   
 
 	if (player->SideArmAttackUIShow){
@@ -159,7 +156,6 @@ void Game::DRAW(){
 
 
 
-
 	//Show to screen.
 	SDL_RenderPresent(renderer);
 	//timeWizard.frameCap();
@@ -167,12 +163,7 @@ void Game::DRAW(){
 
 void Game::RUN(){
 	if (!INIT())
-			return;
-
-
-
-
-
+		return;
 
 	//Audio Variables and Audio handlers
 	bool music_playing = false;//Tells uf there is music currently playing in the background or not
@@ -244,31 +235,31 @@ void Game::RUN(){
 
 		clock += deltaTime;
 
-				while(SDL_PollEvent(&e)){
-						if (e.type == SDL_EVENT_QUIT) 
-								quit = true;
+		while(SDL_PollEvent(&e)){
+			if (e.type == SDL_EVENT_QUIT) 
+				quit = true;
 
-						if (gameState == CREATION){
-								if (characterCreation.LOGIC(window,e)){
-										player = entityManager.createPlayer(
-																characterCreation.GETPLAYER());
-										player->setPos(fvec2(15*cellSize, 15*cellSize));
-										player->addGold(100);
-										//To change which floor is loaded uncomment this function can change filename too
-										//  if (!loadFloor("floor01.txt")) {
-										//  		SDL_Log("Failed to load the first floor.");
-										//  		quit = true;
-										//  		break;
-										//  }
-										gameState = GAME;
-								}
-								break;
-						}
-						if (handleNPCInput(e))
-							continue;
-						player->input(e);
+			if (gameState == CREATION){
+				if (characterCreation.LOGIC(window,e)){
+					player = entityManager.createPlayer(
+											characterCreation.GETPLAYER());
+					player->setPos(fvec2(15*cellSize, 15*cellSize));
+					player->addGold(100);
+					//To change which floor is loaded uncomment this function can change filename too
+					//  if (!loadFloor("floor01.txt")) {
+					//  		SDL_Log("Failed to load the first floor.");
+					//  		quit = true;
+					//  		break;
+					//  }
+					gameState = GAME;
 				}
-				LOGIC();
+				break;
+			}
+			if (handleNPCInput(e))
+				continue;
+			player->input(e);
+		}
+		LOGIC();
 
 		//Sound Effects for Melee Attacks
 		for (Entity& entity : entityManager.entityList) {
@@ -290,99 +281,99 @@ void Game::RUN(){
 }
 
 bool Game::handleNPCInput(const SDL_Event& event) {
-		if (gameState != GAME || player == nullptr)
-				return false;
+	if (gameState != GAME || player == nullptr)
+		return false;
 
-		const fvec2 playerPos = player->getPos();
+	const fvec2 playerPos = player->getPos();
 
-		const ivec2 playerTile(
-				static_cast<int>(playerPos.x / cellSize),
-				static_cast<int>(playerPos.y / cellSize)
-		);
+	const ivec2 playerTile(
+		static_cast<int>(playerPos.x / cellSize),
+		static_cast<int>(playerPos.y / cellSize)
+	);
 
-		NPC* npc = map.getOpenNPC();
+	NPC* npc = map.getOpenNPC();
+
+	if (npc != nullptr) {
+		player->setDir(ivec2(0, 0));
+
+		if (!npc->isAdjacentTo(playerTile)) {
+			npc->close();
+			return true;
+		}
+
+		if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+			switch (event.key.key) {
+				case SDLK_ESCAPE:
+					npc->close();
+					break;
+
+				case SDLK_E:
+					npc->interact();
+					break;
+
+				case SDLK_1:
+					npc->purchase(*player, 0);
+					break;
+
+				case SDLK_2:
+					npc->purchase(*player, 1);
+					break;
+
+				case SDLK_3:
+					npc->purchase(*player, 2);
+					break;
+
+				case SDLK_4:
+					npc->purchase(*player, 3);
+					break;
+
+				case SDLK_5:
+					npc->purchase(*player, 4);
+					break;
+
+				default:
+					break;
+			}
+		}
+		return true;
+	}
+
+	if (event.type == SDL_EVENT_KEY_DOWN &&
+		!event.key.repeat &&
+		event.key.key == SDLK_E &&
+		entityManager.isPlayerTurn() &&
+		!player->inventoryOpen()) {
+
+
+		npc = map.getNearbyNPC(playerTile);
 
 		if (npc != nullptr) {
-				player->setDir(ivec2(0, 0));
-
-				if (!npc->isAdjacentTo(playerTile)) {
-						npc->close();
-						return true;
-				}
-
-				if (event.type == SDL_EVENT_KEY_DOWN &&
-						!event.key.repeat) {
-						switch (event.key.key) {
-								case SDLK_ESCAPE:
-										npc->close();
-										break;
-
-								case SDLK_E:
-										npc->interact();
-										break;
-
-								case SDLK_1:
-										npc->purchase(*player, 0);
-										break;
-
-								case SDLK_2:
-										npc->purchase(*player, 1);
-										break;
-
-								case SDLK_3:
-										npc->purchase(*player, 2);
-										break;
-
-								case SDLK_4:
-										npc->purchase(*player, 3);
-										break;
-
-								case SDLK_5:
-										npc->purchase(*player, 4);
-										break;
-
-								default:
-										break;
-						}
-				}
-				return true;
+			player->setDir(ivec2(0, 0));
+			npc->interact();
+			return true;
 		}
+	}
 
-		if (event.type == SDL_EVENT_KEY_DOWN &&
-				!event.key.repeat &&
-				event.key.key == SDLK_E &&
-				entityManager.isPlayerTurn() &&
-				!player->inventoryOpen()) {
-				npc = map.getNearbyNPC(playerTile);
-
-				if (npc != nullptr) {
-						player->setDir(ivec2(0, 0));
-						npc->interact();
-						return true;
-				}
-		}
-
-		return false;
+	return false;
 }
 
 bool Game::loadFloor(const std::string& filename) {
-		// Change floors only when movement has finished.
-		if (player == nullptr || !entityManager.isPlayerTurn())
-				return false;
+	// Change floors only when movement has finished.
+	if (player == nullptr || !entityManager.isPlayerTurn())
+		return false;
 
-		if (!map.loadFromFile(filename))
-				return false;
+	if (!map.loadFromFile(filename))
+		return false;
 
-		entityManager.clearFloor();
+	entityManager.clearFloor();
 
-		const ivec2 spawn = map.getSpawnTile();
+	const ivec2 spawn = map.getSpawnTile();
 
-		player->setDir(ivec2(0, 0));
+	player->setDir(ivec2(0, 0));
 
-		player->setPos(fvec2(
-				spawn.x * cellSize,
-				spawn.y * cellSize
-		));
+	player->setPos(fvec2(
+		spawn.x * cellSize,
+		spawn.y * cellSize));
 
-		return true;
+	return true;
 }
