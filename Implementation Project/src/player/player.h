@@ -78,20 +78,11 @@ class Player : public Entity{
 		void drawUI(SDL_Renderer* renderer);
 		void debugUI(SDL_Renderer* renderer);
 
+
 		bool inventoryOpen() {
 			return inInventory;
 		}
 
-		std::vector<Item> inventory;
-
-		Item* itemToDrop() {
-			return droppingItem;
-		}
-
-		void dropSaidItem() {
-			droppingItem = nullptr;
-			inventory.erase(inventory.begin() + droppingItemIndex);
-		}
 
 		// Player identity
 		std::string getName() const override {
@@ -121,10 +112,13 @@ class Player : public Entity{
 				total += itemDict[equipment[RING_2]].strengthDelta;
 
 			if (equipment[LEFT_HAND] != -1)
-				total *=
-				itemDict[equipment[LEFT_HAND]].healthDelta * 0.5;
-			else
-				total *= 0.5;
+				total += itemDict[equipment[LEFT_HAND]].healthDelta;
+			
+				//prevent overflow
+			if (total>255)
+				total=255;
+			else if (total<0)
+				total=0;
 
 			return total;
 		}
@@ -200,6 +194,7 @@ class Player : public Entity{
 		Item droppingItem{};
 		std::size_t droppingItemIndex = 0;
 		bool dropPending = false;
+		int invIndex = 0;
 		
 
 		void addGold(uint32_t amount);
@@ -248,11 +243,9 @@ private:
 	std::string name = "DANI";
 	Profession profession;
 	Attributes attributes;
+	bool inInventory = false;
 
-		
-
-	Item* droppingItem = nullptr;
-	uint8_t droppingItemIndex = 0;
+	
 
 	bool selectedItem = false;
 	uint8_t selIndex = 0;
