@@ -48,7 +48,7 @@ bool Game::INIT(){
 	entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
 	entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
 
- 	NPC merchant("Merchant", TEST_DUMMY,ivec2(16, 17),
+ 	NPC merchant("Merchant", MERCHANT,ivec2(16, 17),
 	{//Merchant's Dialogue
 		"Welcome, traveler!",
 		"Take a look at my wares."

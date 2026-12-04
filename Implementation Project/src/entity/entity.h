@@ -116,12 +116,14 @@ class Entity{
 
 enum ENTITY{
 	TEST_DUMMY,
-	SPIDER
+	SPIDER,
+	MERCHANT
 };
 
 inline std::vector<EntityENTRY> entityDict = {
 	{"Test Dummy", Texture("testDummy.png"), 	15, 0, 0},
-	{"Spider", Texture("spider.png"), 				15, 5, 1, 10}
+	{"Spider", Texture("spider.png"), 				15, 5, 1, 10},
+	{"Merchant", Texture("merchant.png"),	   100, 0, 0,}
 };
 
 class Player;
