@@ -5,7 +5,7 @@
 #include <vector>
 #include <string>
 
-#define IMPASSABLE 0
+#define UNPASSABLE 0
 #define PASSABLE 1
 
 #define INANIMATED 0
@@ -33,7 +33,7 @@ inline std::vector<Tile> tileDict = {
 	{"Water",	{Texture("water1.png"),
 				Texture("water2.png"),
 				Texture("water3.png"),
-				Texture("water4.png")}, IMPASSABLE, ANIMATED, .25},
+				Texture("water4.png")}, UNPASSABLE, ANIMATED, .25},
 
 	{"Grass",	{
 				Texture("grass0.png"),
@@ -48,10 +48,14 @@ inline std::vector<Tile> tileDict = {
 
 	{"Plank", {Texture("plank.png")}, PASSABLE, INANIMATED},
 
-	{"Player",	{Texture("player.png")}, IMPASSABLE, INANIMATED},
+	{"Player",	{Texture("player.png")}, UNPASSABLE, INANIMATED},
 	
 	{"Stone",	{Texture("stonefloor1.png")}, PASSABLE, INANIMATED},
-	{"Stairway",	{Texture("stairway1.png")}, PASSABLE, INANIMATED}
+	{"Stairway",	{Texture("stairway1.png")}, PASSABLE, INANIMATED},
+	{"Wall", {Texture("stonewall.png")}, UNPASSABLE, INANIMATED},
+	{"Void", {Texture("void.png")}, UNPASSABLE, INANIMATED}
+
+	
 
 }; 
 #endif

@@ -44,7 +44,7 @@ bool Game::INIT(){
 
 	entityManager.placeContainer(CHEST_SMALL, ivec2(16, 15));
 	
-	entityManager.placeEntity(TEST_DUMMY, fvec2(30,18));
+	entityManager.placeEntity(SPIDER, fvec2(30,18));
 	entityManager.placeEntity(TEST_DUMMY, fvec2(19,18));
 	entityManager.placeEntity(TEST_DUMMY, fvec2(21,15));
 
@@ -268,7 +268,7 @@ void Game::RUN(){
 
 				const fvec2 tile = player->getTPos();
 
-				if (tile.x == 30 && tile.y == 18) {
+				if (tile.x == 35 && tile.y == 18) {
 					if (loadFloor("floor01.txt")) {
 						level = 1;
 						populateFloor01();
@@ -400,13 +400,13 @@ bool Game::loadFloor(const std::string& filename) {
 }
 void Game::populateFloor01() {
     // Circle room
-    entityManager.placeEntity(TEST_DUMMY, fvec2(19, 11));
+    entityManager.placeEntity(SPIDER, fvec2(19, 11));
 
     // Square room next to player
     entityManager.placeContainer(CHEST_SMALL, ivec2(11, 3));
 
     // Bottom room 
-    entityManager.placeEntity(TEST_DUMMY, fvec2(7, 18));
+    entityManager.placeEntity(SPIDER, fvec2(7, 18));
     entityManager.placeItem(LESSER_RED_POTION, fvec2(6, 19));
     entityManager.placeItem(FIRE_WAND, fvec2(8, 19));
 }

@@ -50,12 +50,15 @@ class EntityManager{
 
 
 		//A* pathfinding implementation from -> https://github.com/JDSherbert/A-Star-Pathfinding/tree/main
-	struct Node { fvec2 pos; int f,g,h = 0; bool operator>(const Node& o) const { return f > o.f; }};
-		std::vector<fvec2> FINDPATH(Map& map, fvec2 s, fvec2 g){
-		SDL_Log("<%f,%f> -> <%f,%f>", s.x, s.y, g.x, g.y);
+		struct Node { ivec2 pos; int f,g,h = 0; bool operator>(const Node& o) const { return f > o.f; }};
 
-		Node start; start.pos = s;
-		Node goal ; goal.pos = g;
+		std::vector<ivec2> FINDPATH(Map& map, fvec2 s, fvec2 g){
+		//SDL_Log("<%f,%f> -> <%f,%f>", s.x, s.y, g.x, g.y);
+
+		Node start;
+		start.pos = ivec2(static_cast<int>(std::floor(s.x)),static_cast<int>(std::floor(s.y)));
+		Node goal;
+		goal.pos = ivec2(static_cast<int>(std::floor(g.x)),static_cast<int>(std::floor(g.y)));
 	
 		const int directionX[] = {-1, 0, 1, 0};
 		const int directionY[] = {0, 1, 0, -1};
@@ -84,7 +87,7 @@ class EntityManager{
 			//Check if we've reached the goal
 			if (current.pos == goal.pos){
 				//Reconstruct the path by backtracking through parents
-				std::vector<fvec2> path;
+				std::vector<ivec2> path;
 				while (!(current.pos.x == start.pos.x && current.pos.y == start.pos.y)){
 					path.push_back(current.pos);
 					current = parent[current.pos.x][current.pos.y];
@@ -101,7 +104,7 @@ class EntityManager{
 	
 			//Explore all 4 neighboring cells
 			for (int i = 0; i < 4; ++i){
-				fvec2 newPos = current.pos;
+				ivec2 newPos = current.pos;
 				newPos.x += directionX[i];
 				newPos.y += directionY[i];
 
@@ -109,8 +112,8 @@ class EntityManager{
 				// Check grid boundaries and walkability
 				//BECAUSE THE DAMN FVEC2 AND IVEC2 NOT BEING THE SAME DAMN THING!!!!!!
 				//This is because fvec2 is a float vector for graphic while ivec2 is the vector for tile map positions... 
-				ivec2 FUCK(static_cast<int>(newPos.x), static_cast<int>(newPos.y));
-				if (newPos.x >= 0 && newPos.x < map.mapSize && newPos.y >= 0 && newPos.y < map.mapSize && map.isPassableTile(FUCK))
+				ivec2 CURTILE(static_cast<int>(newPos.x), static_cast<int>(newPos.y));
+				if (newPos.x >= 0 && newPos.x < map.mapSize && newPos.y >= 0 && newPos.y < map.mapSize && map.isPassableTile(CURTILE))
 				{
 					// Skip already processed (closed) cells
 					if (closedList[newPos.x][newPos.y])

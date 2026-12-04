@@ -23,8 +23,8 @@ void EntityManager::draw(SDL_Renderer* renderer, fvec2 playerPos){
 
 	// For the container class
 		for (Container& c : containerList){
-        	if (c.isLooted())
-            	continue;
+        	//if (c.isLooted())
+          //  	continue;
 
         	ivec2 tp = c.getTilePos();
        		fvec2 screenPos(tp.x * cellSize - playerPos.x + HALFSW - halfCS,
@@ -54,8 +54,8 @@ Container* EntityManager::checkContainerBounds(fvec2 pos, ivec2& dir){
     fvec2 targetPos((pos.x / cellSize) + dir.x, (pos.y / cellSize) + dir.y);
 
     for (Container& c : containerList){
-        if (c.isLooted())
-            continue;
+        //if (c.isLooted())
+        //    continue;
 
         ivec2 tp = c.getTilePos();
         if (static_cast<int>(targetPos.x) == tp.x &&
@@ -98,21 +98,36 @@ void EntityManager::rotateTurn(Map* map){
 	if (!playerTurn){//IF ITS NOW ENEMY TURN. TRY TO MAKE MOVE
 			//So Its currently pretty bugged, Unsure why they dont simply follow the path given but yk. Its just gonna be commented out for the time being. I also accidentally been working on the main
 			//branch, so i kinda need to since its a game breaking bug rn.
-			/*
+			
 			if (map == nullptr){
 					SDL_Log("Enemy turn and no map is given. WTF? go fix me!");
 					return;
 			}
 
 			for(int i = 0; i < entityList.size(); i++){
+					if (entityList.at(i).getEntry()->speed <= 0 ) continue;
+					//SDL_Log("\nENTITY %d!",i);
+
+							ivec2 t(static_cast<int>(player.getTPos().x), static_cast<int>(player.getTPos().y));
+							t.x -= static_cast<int>(entityList.at(i).getPos().x);
+							t.y -= static_cast<int>(entityList.at(i).getPos().y);
+
+							if (t.x * t.x + t.y * t.y > 80) continue;
+
+
+
 					if (auto path = FINDPATH(*map, entityList.at(i).getPos(), player.getTPos()); !path.empty()){
-							SDL_Log("Not empty!");
-							fvec2 targetPos = path[1];
+							if (path.size() <= 2){
+									player.takeDamage(entityList.at(i).getDamage());
+									continue;
+							}
+						
+							fvec2 targetPos(static_cast<float>(path[1].x), static_cast<float>(path[1].y));
 							entityList.at(i).setPATHTargetPosition(targetPos);
 					}
 			}
 
-			*/		
+					
 	}
 
 	deathCollector(); 

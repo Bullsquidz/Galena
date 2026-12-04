@@ -15,7 +15,8 @@ struct EntityENTRY{
 	Texture texture;
 	uint8_t maxHealth;
 	uint8_t damage;
-	uint8_t speed; 
+	uint8_t speed;
+	uint8_t vision = 0;
 
 	std::vector<Item*> possibleDrops = {};
 	Item* dedicatedDrop = nullptr;
@@ -29,6 +30,8 @@ class Entity{
 			if (p.x != 0 || p.y != 0) 
 				setPos(p);
 
+			//vision = e->vision;
+			damage = e->damage;
 			health = e->maxHealth;
 			maxHealth = health;
 		}
@@ -76,10 +79,12 @@ class Entity{
 		void setPATHTargetPosition(fvec2 p) { nxtPos = p; }
 		void stepTile(ivec2 d){
 				curPos = pos;
-				nxtPos = d;//fvec2(pos.x + d.x, pos.y + d.y);
+				nxtPos = fvec2(d.x * cellSize, d.y* cellSize);
+						//d;//fvec2(pos.x + d.x, pos.y + d.y);
 				//dir = d;
 		}
 
+		uint8_t vision = 10;
 	protected:
 
 		int health;
@@ -97,7 +102,7 @@ class Entity{
 	private:
 		bool sawPlayer = false;
 		EntityENTRY* entry = nullptr;
-		uint8_t damage = 1;
+		uint8_t damage;
 		uint8_t resistance = 1;
 
 
@@ -110,11 +115,13 @@ class Entity{
 
 
 enum ENTITY{
-	TEST_DUMMY
+	TEST_DUMMY,
+	SPIDER
 };
 
 inline std::vector<EntityENTRY> entityDict = {
-	{"Test Dummy", Texture("testDummy.png"), 15, 0, 0}
+	{"Test Dummy", Texture("testDummy.png"), 	15, 0, 0},
+	{"Spider", Texture("spider.png"), 				15, 5, 1, 10}
 };
 
 class Player;

@@ -7,6 +7,7 @@
 #include "item/item.h"
 #include "font/font.h"
 #include "entity/entity.h"
+#include "tile/container.h"
 
 bool initTextures(SDL_Renderer* renderer);
 void destroyTextures();

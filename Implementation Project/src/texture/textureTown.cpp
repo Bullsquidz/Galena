@@ -36,6 +36,15 @@ bool initTextures(SDL_Renderer* renderer){
 			return false;
 	}
 
+	for (int i = 0; i < containerDict.size(); i++){
+		ContainerType* chest = &containerDict.at(i);
+		for (int j = 0; j < chest->textures.size(); j++){
+
+				if (!textureInitialize(chest->name, &chest->textures[j], renderer)) 
+						return false;
+		}
+	}
+
 	return true;
 }
 
@@ -53,4 +62,11 @@ void destroyTextures(){
 	for (auto& element : alphabet){
 		element.second.destroyTexture();
 	}
+
+	for (int i = 0; i < containerDict.size(); i++){
+		for (int j = 0; j < containerDict[i].textures.size(); j++){
+				containerDict[i]. textures[j].destroyTexture();
+		}
+	}
+
 }

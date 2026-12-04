@@ -31,8 +31,8 @@ struct ContainerType{
 // All container kinds live here, defined inline so no .cpp is needed.
 // No textures yet — chest is currently drawn as a gold cell for now.
 inline std::vector<ContainerType> containerDict = {
-    {"Chest", {}, false, 0,
-        { {SWORD, 1}, {LESSER_RED_POTION, 1} }}
+    {"Chest", {Texture("chestClosed.png"),
+							Texture("chestOpen.png")}, false, 0, { {SWORD, 1}, {LESSER_RED_POTION, 1} }}
 };
 
 // A single container placed in the world.
@@ -95,19 +95,22 @@ inline void Container::loot(std::vector<Item>& out){
 }
 
 inline void Container::draw(SDL_Renderer* renderer, fvec2 screenPos){
-    if (looted)
-        return;
+    //if (looted)
+    //    return;
 
     // Placeholder visual: filled the cell gold with a darker gold outline
     // so it clearly reads as an object rather than grass.
-    SDL_FRect rect = { screenPos.x, screenPos.y,
-                       static_cast<float>(cellSize), static_cast<float>(cellSize) };
+    fvec2 rect(screenPos.x, screenPos.y);
+		
+		if (looted) 
+				containerDict[0].textures[1].render(renderer, rect);
+		else 
+				containerDict[0].textures[0].render(renderer, rect);
+		//SDL_SetRenderDrawColor(renderer, 0xFF, 0xD7, 0x00, 0xFF);  // gold fill
+    //SDL_RenderFillRect(renderer, &rect);
 
-    SDL_SetRenderDrawColor(renderer, 0xFF, 0xD7, 0x00, 0xFF);  // gold fill
-    SDL_RenderFillRect(renderer, &rect);
-
-    SDL_SetRenderDrawColor(renderer, 0xB8, 0x86, 0x0B, 0xFF);  // darker gold border
-    SDL_RenderRect(renderer, &rect);
+    //SDL_SetRenderDrawColor(renderer, 0xB8, 0x86, 0x0B, 0xFF);  // darker gold border
+    //SDL_RenderRect(renderer, &rect);
 }
 
 #endif
